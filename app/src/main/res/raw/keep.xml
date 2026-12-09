@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  防资源收缩误删 PDFBox 资源。
+  glyphlist.txt 是 PDFBox 的类路径资源（com/tom_roush/pdfbox/resources/…），
+  由 GlyphList 经类加载器读取，不是 Android res 资源，shrinkResources
+  无法按资源名保留它；真正的修复是 QuizoApplication.onCreate 里调
+  PDFBoxResourceLoader.init(context) + extractPdf 前的懒初始化兜底。
+  本文件只保证 res/raw 目录不被整体剥离，并把这段因果留档。
+  另见 proguard-rules.pro 里的 PDFBox 段。
+-->
+<resources xmlns:tools="http://schemas.android.com/tools"
+    tools:keep="@raw/keep" />
