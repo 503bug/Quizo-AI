@@ -116,6 +116,23 @@ internal fun automationBankHitRoute(
     else -> AutomationBankHitRoute.DIRECT_BANK_RETURN
 }
 
+/**
+ * 多模态直出是否先跑一遍本地 OCR、只为题库 / 文档检索取查询文本（纯函数，可 JVM 单测）。
+ *
+ * 仅 full（有本地 ML Kit）+ AI 可用 + 本地有可查数据（题库有条目或文档库有文档）
+ * 时跑：精确 / 包含命中直接返回、不调 API；模糊命中按既有分流进交叉验证；
+ * 没命中照旧发图给视觉模型。lite 无本地 OCR 不跑——云端 OCR 本身就是一次 API
+ * 调用，与“命中就不调 API”相悖，多模态下题库仍跳过。AI 不可用时走既有本地
+ * OCR 兜底（[QuizoWorkflowFactory.localOcrFallbackModels]），不经此门。
+ */
+internal fun shouldRunMultimodalLookupOcr(
+    route: ProcessingRoute,
+    aiAvailable: Boolean,
+    hasMlkit: Boolean,
+    hasLocalLookupData: Boolean
+): Boolean =
+    route == ProcessingRoute.MULTIMODAL_DIRECT && aiAvailable && hasMlkit && hasLocalLookupData
+
 internal class QuizoWorkflowFactory(
     appContext: Context,
     private val unifiedClient: UnifiedLLMClient,
@@ -156,8 +173,9 @@ internal class QuizoWorkflowFactory(
 
     /**
      * 本地题库检索（最高优先级）。
-     * 查询文本只取 OCR 文本；视觉模式（MULTIMODAL_DIRECT）无文本时返回 null，
-     * 不做额外 OCR。开关关闭、仓库未接线、文本为空时同样跳过。
+     * 查询文本取 OCR 文本（多模态直出在 full 版且本地有数据时，先跑本地 OCR
+     * 只为检索取文本，见 multimodalLookupText；lite 多模态无文本时返回 null）。
+     * 开关关闭、仓库未接线、文本为空时同样跳过。
      */
     private suspend fun lookupLocalQuestionBank(queryText: String?): QuestionBankHit? {
         val text = queryText?.trim().orEmpty()
@@ -169,7 +187,8 @@ internal class QuizoWorkflowFactory(
 
     /**
      * 文档知识库检索：用 OCR 文本按关键词召回相关段落。
-     * 没上传文档、没命中时返回空列表。视觉模式（MULTIMODAL_DIRECT）无文本时跳过，不做额外 OCR。
+     * 没上传文档、没命中时返回空列表。多模态直出无检索文本时跳过（full 版
+     * 本地有数据时检索文本来自本地 OCR，见 multimodalLookupText）。
      */
     private suspend fun lookupDocumentHits(queryText: String?): List<DocumentHit> {
         val text = queryText?.trim().orEmpty()
@@ -242,6 +261,52 @@ internal class QuizoWorkflowFactory(
         // 走当前主模型 API 视觉识别），这里原样返回 models，不再把 lite 拽回
         // 会抛异常的本地 OCR 路径。
         return if (noAi && noOcrConfigured && BuildConfig.HAS_MLKIT) models.copy(usingLocalOcr = true) else models
+    }
+
+    /** 本地是否有可查数据：题库开启且有条目，或文档库有文档。查不到 / 出错按无处理。 */
+    private suspend fun hasLocalLookupData(): Boolean {
+        val bankRepository = questionBankRepository
+        val bankHasData = bankRepository != null &&
+            questionBankEnabledProvider?.invoke() != false &&
+            runCatching { bankRepository.stats().count > 0 }.getOrDefault(false)
+        if (bankHasData) return true
+        val repository = documentRepository ?: return false
+        return runCatching { repository.stats().documentCount > 0 }.getOrDefault(false)
+    }
+
+    /**
+     * 多模态直出先查本地：跑一遍本地 OCR 取查询文本（best-effort，失败 / 为空
+     * 返回 null，退回原行为发图给视觉模型）。只取文本做题库 / 文档检索，不置
+     * ocrOutput——下游 AnswerAgentNode / AutomationAgentNode 以 ocrOutput 是否
+     * 为空决定发图还是发文本，多模态没命中时必须照旧发图。是否跑见
+     * [shouldRunMultimodalLookupOcr]。
+     */
+    private suspend fun multimodalLookupText(
+        models: ProcessingPipeline.ResolvedModels,
+        capturedImages: CapturedImages,
+        ctx: WorkflowContext,
+        onOcrDelta: suspend (String) -> Unit
+    ): String? {
+        // 先判不依赖仓库的三项，避免 OCR 路线每次作答白查仓库统计。
+        if (!shouldRunMultimodalLookupOcr(
+                route = models.route,
+                aiAvailable = isAiAvailable(models),
+                hasMlkit = BuildConfig.HAS_MLKIT,
+                hasLocalLookupData = true
+            ) || !hasLocalLookupData()
+        ) return null
+        val output = runCatching {
+            workflowRunner.runNode(
+                OcrNode(unifiedClient = unifiedClient, localOcrManager = localOcrManager),
+                OcrNodeInput(
+                    capturedImages = capturedImages,
+                    models = models.copy(usingLocalOcr = true)
+                ),
+                ctx
+            ).output
+        }.getOrNull() ?: return null
+        onOcrDelta(output.text)
+        return output.text
     }
 
     /** 单次非流式模型调用（只收文本，用于文档独立答案）。 */
@@ -487,10 +552,10 @@ internal class QuizoWorkflowFactory(
      * 也调额外模型参与核验；总开关关闭时保持 AI-only 行为——只有题库与文档都无候选
      * 时才调，有任一候选时直接返回空列表，不多花 token。
      * 每个额外模型用 [collectModelText] 独立调一次文本调用，
-     * 问题文本与主答案同一份：OCR 路线用查询文本；多模态直出用模型思考
-     * 复述当查询文本（思考里一般会复述题干），不额外做 OCR；图片本身不传
-     * 给额外模型——多模态直出下额外模型只能看到思考复述，看不到原图，
-     * 质量不如直接看图的模型，这是已知限制。额外调用并行跑，单个失败/
+     * 问题文本与主答案同一份：OCR 路线用查询文本；多模态直出在 full 版且
+     * 本地有数据时用本地检索 OCR 文本，否则用模型思考复述当查询文本（思考里
+     * 一般会复述题干）；图片本身不传给额外模型——多模态直出下额外模型只能
+     * 看到文本，看不到原图，质量不如直接看图的模型，这是已知限制。额外调用并行跑，单个失败/
      * 返回空时跳过该路，不让整个验证失败；超时/失败也不阻塞主答案返回。
      */
     private suspend fun collectExtraAiCandidates(
@@ -703,9 +768,11 @@ internal class QuizoWorkflowFactory(
         // 仍报原“请先在模型设置中配置 OCR 模型”错。兜底仅作用于本 OCR 步，步外
         // 逻辑（题库 / 文档检索、核查、AnswerAgentNode、模型校验）继续用原 models。
         val ocrModels = localOcrFallbackModels(models)
-        // OCR 路线必跑 OCR；多模态直出路线只在“AI 不可用且 OCR 走本地”时补跑一次，
-        // 只为拿到查询文本做本地题库 / 文档检索（本地 OCR 不联网）；AI 可用时
-        // 多模态路线行为不变（不跑 OCR）。
+        // OCR 路线必跑 OCR；多模态直出路线在“AI 不可用且 OCR 走本地”时补跑一次，
+        // 只为拿到查询文本做本地题库 / 文档检索（本地 OCR 不联网）。AI 可用时
+        // ocrOutput 保持 null（照旧发图给视觉模型），但 full 版且本地有可查数据时
+        // 另跑一遍本地 OCR 只取检索文本（见 multimodalLookupText），题库精确 /
+        // 包含命中直接返回、不调 API。
         val ocrOutput = if (models.route == ProcessingRoute.OCR_THEN_LLM ||
             (models.route == ProcessingRoute.MULTIMODAL_DIRECT &&
                 !isAiAvailable(models) && ocrModels.usingLocalOcr)
@@ -732,7 +799,9 @@ internal class QuizoWorkflowFactory(
         // 不调模型；无题库命中时不受分档限制。
         // 否则保留原行为（题库命中直接返回、不调模型；否则单次模型作答）。
         // AI-only 模式：题库与文档都无候选时，配置的额外 AI 模型也算一路来源。
-        val bankQuery = ocrOutput?.text?.takeIf { it.isNotBlank() }
+        val lookupText = ocrOutput?.text
+            ?: multimodalLookupText(models, capturedImages, ctx, onOcrDelta)
+        val bankQuery = lookupText?.takeIf { it.isNotBlank() }
         val bankHit = lookupLocalQuestionBank(bankQuery)
         val docHits = lookupDocumentHits(bankQuery)
         // 文档直接返回门（FIX10，快速通道；题库未命中时才看，与自动流程同一
@@ -962,8 +1031,10 @@ internal class QuizoWorkflowFactory(
         // 仍报原“请先在模型设置中配置 OCR 模型”错。兜底仅作用于本 OCR 步，步外
         // 逻辑（题库 / 文档检索、核查、AutomationAgentNode、模型校验）继续用原 models。
         val ocrModels = localOcrFallbackModels(models)
-        // 与 runAnswerWorkflow 相同：OCR 路线必跑 OCR；多模态直出路线只在
+        // 与 runAnswerWorkflow 相同：OCR 路线必跑 OCR；多模态直出路线在
         // “AI 不可用且 OCR 走本地”时补跑一次，只为拿到查询文本做本地检索（不联网）。
+        // AI 可用时 ocrOutput 保持 null（照旧发图），full 版且本地有可查数据时另跑
+        // 本地 OCR 只取检索文本（见 multimodalLookupText），命中直接返回、不调 API。
         val ocrOutput = if (models.route == ProcessingRoute.OCR_THEN_LLM ||
             (models.route == ProcessingRoute.MULTIMODAL_DIRECT &&
                 !isAiAvailable(models) && ocrModels.usingLocalOcr)
@@ -989,7 +1060,9 @@ internal class QuizoWorkflowFactory(
         // 均可）不直接返回，落到下方主模型作答路径，题库答案经 carriedBankHit 透传到核验后
         // 投票作独立候选（主模型与额外核验模型看不到题库答案）；其余情况——总开关关闭、
         // EXACT/CONTAINS 命中、无 AI 且文档无命中——直接返回题库动作。
-        val bankQuery = ocrOutput?.text?.takeIf { it.isNotBlank() }
+        val lookupText = ocrOutput?.text
+            ?: multimodalLookupText(models, capturedImages, ctx, onOcrDelta)
+        val bankQuery = lookupText?.takeIf { it.isNotBlank() }
         val bankHit = lookupLocalQuestionBank(bankQuery)
         // 仅 FUZZY + 总开关开 + 有 AI 这一分支会把题库命中透传到下方核验后投票；
         // 其余流程走到这里时它为 null，核验候选收集语义与原先逐字一致。
@@ -1112,9 +1185,9 @@ internal class QuizoWorkflowFactory(
         )
         // 自动化模型跑完后再验证：题库 / 文档 / AI 三路收集后投票，复用
         // runAnswerWorkflow 的同一套 verifyCandidates（不另写投票）。
-        // 查询文本优先用 OCR 文本；多模态直出没有文本时，用模型自己的思考
-        // 复述当查询（思考里一般会复述题干，题库包含匹配、文档关键词召回都能用；
-        // 多模态直出不额外做 OCR，AI 跑之前的文档召回仍按原样跳过）。
+        // 查询文本优先用 OCR / 本地检索 OCR 文本；多模态直出没有文本时（lite，
+        // 或本地无可查数据），用模型自己的思考复述当查询（思考里一般会复述题干，
+        // 题库包含匹配、文档关键词召回都能用；AI 跑之前的文档召回仍按原样跳过）。
         var finalAutomationResult = automationResult.output.automationResult
         var verifiedAnswers: List<SourceAnswer> = emptyList()
         var verification: VerificationResult? = null
