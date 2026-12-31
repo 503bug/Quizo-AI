@@ -9,7 +9,7 @@ import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.model.ProcessingEvent
 import com.quizo.ai.core.model.ProcessingRoute
 import com.quizo.ai.core.debug.AppDebugLogStore
-import com.quizo.ai.core.network.ToolRegistry
+import com.quizo.ai.core.llm.ToolRegistry
 import com.quizo.ai.core.network.UnifiedLLMClient
 import com.quizo.ai.solve.workflow.NodeResult
 import com.quizo.ai.solve.workflow.WorkflowContext
@@ -30,15 +30,8 @@ internal class AutomationAgentNode(
 
     override suspend fun run(input: AutomationNodeInput, ctx: WorkflowContext): NodeResult<AutomationNodeOutput> {
         val models = input.models
-        val provider = when (models.route) {
-            ProcessingRoute.OCR_THEN_LLM -> requireNotNull(models.textProvider)
-            // 视觉路线（含已下线、仅旧历史可能残留的 AUDIO_AND_SCREEN）
-            else -> requireNotNull(models.visionProvider)
-        }
-        val model = when (models.route) {
-            ProcessingRoute.OCR_THEN_LLM -> models.textModel
-            else -> models.visionModel
-        }
+        val provider = requireNotNull(models.provider)
+        val model = models.model
         val assistantPrompt = when (models.route) {
             ProcessingRoute.OCR_THEN_LLM -> models.assistant.textPrompt
             else -> models.assistant.visionPrompt

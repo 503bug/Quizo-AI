@@ -48,21 +48,9 @@ internal class ConversationWorkflow(
         intent: ConversationIntent,
         turnId: String
     ): PreparedConversationTurn {
-        val provider = when (existingResult.route) {
-            ProcessingRoute.OCR_THEN_LLM -> {
-                require(models.textModel.isNotBlank()) { "请先在模型设置中配置文本模型" }
-                requireNotNull(models.textProvider) { "请先在模型设置中配置文本模型" }
-            }
-            // 已下线的 AUDIO_AND_SCREEN 只可能来自旧历史记录，统一按视觉路线处理
-            else -> {
-                pipeline.validateVisionModels(models)
-                requireNotNull(models.visionProvider)
-            }
-        }
-        val model = when (existingResult.route) {
-            ProcessingRoute.OCR_THEN_LLM -> models.textModel
-            else -> models.visionModel
-        }
+        pipeline.validateModels(models)
+        val provider = requireNotNull(models.provider)
+        val model = models.model
         val assistantPrompt = when (existingResult.route) {
             ProcessingRoute.OCR_THEN_LLM -> models.assistant.textPrompt
             else -> models.assistant.visionPrompt
@@ -147,7 +135,6 @@ internal class ConversationWorkflow(
             ProcessingRoute.OCR_THEN_LLM -> result.extractedText.takeIf(String::isNotBlank)?.let {
                 "以下是用户通过悬浮窗提交题目的 OCR 结果，请完成任务：\n$it"
             } ?: "用户通过悬浮窗提交了一道题目。"
-            // 已下线的 AUDIO_AND_SCREEN（旧历史）按多模态处理：转写字段已废弃、恒为空
             else -> "请直接基于图片内容完成任务。"
         }
         val images = if (result.route != ProcessingRoute.OCR_THEN_LLM) {

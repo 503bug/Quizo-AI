@@ -20,8 +20,8 @@ internal class TitleSummaryService(
         if (!preset.titleSummary.enabled) return
         val metadata = settings.historyMetadataFor(result)
         val revision = metadata.contentRevision
-        val provider = models.textProvider ?: models.visionProvider ?: return
-        val model = models.textModel.ifBlank { models.visionModel }
+        val provider = models.provider ?: return
+        val model = models.model
         if (model.isBlank()) return
         val question = result.extractedText.ifBlank { result.lastSearchQuery.orEmpty() }
         val answer = result.latestAnswerText()

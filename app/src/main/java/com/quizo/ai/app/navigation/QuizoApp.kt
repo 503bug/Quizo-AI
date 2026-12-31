@@ -13,9 +13,8 @@ import com.quizo.ai.feature.settings.ui.model.ModelSelectionDialogs
 import com.quizo.ai.feature.settings.ui.model.ModelSettingsScreen
 import com.quizo.ai.feature.settings.presentation.ConnectionTestState
 import com.quizo.ai.feature.settings.presentation.ModelDetectionState
-import com.quizo.ai.core.data.ModelPurpose
 import com.quizo.ai.core.data.ModelSelection
-import com.quizo.ai.core.data.resolveModelProvider
+import com.quizo.ai.core.data.currentProvider
 import com.quizo.ai.feature.history.presentation.HistoryDetailOperation
 import com.quizo.ai.feature.home.presentation.LocalScrollToTopController
 import com.quizo.ai.feature.home.presentation.rememberScrollToTopController
@@ -90,7 +89,6 @@ import androidx.lifecycle.LifecycleEventObserver
 import com.quizo.ai.app.QuizoApplication
 import com.quizo.ai.platform.capture.ScreenCaptureManager
 import com.quizo.ai.platform.capture.ScreenCaptureStartResult
-import com.quizo.ai.core.data.availableProviders
 import com.quizo.ai.platform.capture.CaptureLaunchMode
 import com.quizo.ai.feature.overlay.state.OverlayRuntimeState
 import com.quizo.ai.feature.overlay.service.OverlayService
@@ -511,7 +509,7 @@ fun QuizoApp(viewModel: AppViewModel) {
                     }
                     composable(ROUTE_SETTINGS_PROVIDER_DETAIL_PATTERN) { entry ->
                         val providerId = entry.arguments?.getString(ARG_PROVIDER_ID)
-                        val provider = settings.availableProviders().firstOrNull { it.id == providerId }
+                        val provider = settings.providers.firstOrNull { it.id == providerId }
                         if (provider != null) {
                         val connectionTestStates by viewModel.connectionTestManager.states.collectAsState()
                         val connectionTestState = connectionTestStates[provider.id] ?: ConnectionTestState()
@@ -546,7 +544,7 @@ fun QuizoApp(viewModel: AppViewModel) {
                         val detectedModels by viewModel.detectedModels.collectAsState()
                         val detectionStates by viewModel.modelDetectionStates.collectAsState()
                         val modelTestStates by viewModel.modelTestStates.collectAsState()
-                        val currentProvider = settings.resolveModelProvider(ModelPurpose.TEXT)
+                        val currentProvider = settings.currentProvider()
                         ModelSettingsScreen(
                             settings = settings,
                             detectedModels = detectedModels,
@@ -554,7 +552,7 @@ fun QuizoApp(viewModel: AppViewModel) {
                             onPickModel = {
                                 // 直接打开当前提供方的模型列表，不再经过提供方选择；
                                 // 无提供方时行本身 disabled、不响应（沿用现有语义）。
-                                val provider = settings.resolveModelProvider(ModelPurpose.TEXT)
+                                val provider = settings.currentProvider()
                                 if (provider != null) {
                                     modelSelectionDialogState = modelSelectionDialogState.copy(
                                         modelPickerProviderId = provider.id

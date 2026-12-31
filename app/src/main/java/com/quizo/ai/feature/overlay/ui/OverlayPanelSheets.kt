@@ -45,9 +45,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.quizo.ai.R
-import com.quizo.ai.core.data.ModelPurpose
-import com.quizo.ai.core.data.resolveModelName
-import com.quizo.ai.core.data.resolveModelProvider
+import com.quizo.ai.core.data.currentModelName
+import com.quizo.ai.core.data.currentProvider
 import com.quizo.ai.core.ui.image.cropBitmap
 import kotlin.math.abs
 
@@ -65,10 +64,10 @@ internal fun CropOverlaySheet(
     var cropPromptVisible by remember { mutableStateOf(true) }
     val density = LocalDensity.current
     val selectedAssistant = uiState.settings.assistants.firstOrNull { it.id == uiState.settings.selectedAssistantId }
-    val ocrModel = uiState.settings.resolveModelName(ModelPurpose.OCR)
+    val ocrModel = uiState.settings.localOcr.displayName
     // 单模型制：文本与多模态共用当前提供方的 chatModel，OCR 固定本地 ML Kit。
-    val llmProvider = uiState.settings.resolveModelProvider(ModelPurpose.TEXT)
-    val llmModel = uiState.settings.resolveModelName(ModelPurpose.TEXT)
+    val llmProvider = uiState.settings.currentProvider()
+    val llmModel = uiState.settings.currentModelName()
     val selectionColor = MaterialTheme.colorScheme.primary
     val hasSelection = cropStart != cropEnd
     val panelMaxHeight = with(density) { panelHeightPx.toDp() }

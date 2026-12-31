@@ -4,8 +4,8 @@ import com.quizo.ai.solve.workflow.tools.AgentTool
 import com.quizo.ai.solve.workflow.tools.ToolContext
 import com.quizo.ai.solve.workflow.tools.ToolResult
 import com.quizo.ai.core.model.ProcessingEvent
-import com.quizo.ai.core.network.ToolDef
-import com.quizo.ai.core.network.ToolRegistry
+import com.quizo.ai.core.llm.ToolDef
+import com.quizo.ai.core.llm.ToolRegistry
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonPrimitive

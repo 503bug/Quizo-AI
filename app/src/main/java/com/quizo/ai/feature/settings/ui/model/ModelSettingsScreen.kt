@@ -35,9 +35,8 @@ import com.quizo.ai.BuildConfig
 import com.quizo.ai.core.data.AppSettings
 import com.quizo.ai.core.data.MAX_VERIFICATION_AI_MODELS
 import com.quizo.ai.core.data.ModelProviderConfig
-import com.quizo.ai.core.data.ModelPurpose
 import com.quizo.ai.core.data.ModelSelection
-import com.quizo.ai.core.data.resolveModelProvider
+import com.quizo.ai.core.data.currentProvider
 import com.quizo.ai.feature.settings.presentation.ModelDetectionState
 import com.quizo.ai.feature.settings.presentation.ModelTestState
 import com.quizo.ai.feature.settings.ui.settings.VerificationAiModelsCard
@@ -66,7 +65,7 @@ fun ModelSettingsScreen(
 ) {
     // 单模型制：当前提供方 = 解析层语义（selectedProviderId 匹配的可用提供方，
     // 无匹配时取第一个可用提供方）；文本与多模态共用，OCR 不在此页配置。
-    val currentProvider = remember(settings) { settings.resolveModelProvider(ModelPurpose.TEXT) }
+    val currentProvider = remember(settings) { settings.currentProvider() }
     // 推荐行「核验」按钮的 Toast 需要 context
     val context = LocalContext.current
     // 打开页面时自动检测当前提供方的模型（沿用现有 LaunchedEffect 写法，范围收敛到

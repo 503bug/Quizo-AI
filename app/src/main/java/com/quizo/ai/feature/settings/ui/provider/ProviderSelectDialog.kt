@@ -18,15 +18,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
-import com.quizo.ai.core.data.LOCAL_OCR_PROVIDER_ID
 import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.data.displayName
 
 @Composable
 internal fun ProviderSelectDialog(
     providers: List<ModelProviderConfig>,
-    includeLocalOcr: Boolean,
-    localOcrInstalled: Boolean,
     title: String,
     onDismiss: () -> Unit,
     onPick: (String) -> Unit
@@ -46,14 +43,6 @@ internal fun ProviderSelectDialog(
                     modifier = Modifier.heightIn(max = 280.dp),
                     verticalArrangement = Arrangement.spacedBy(8.dp)
                 ) {
-                    if (includeLocalOcr) {
-                        item(LOCAL_OCR_PROVIDER_ID) {
-                            LocalOcrProviderButton(
-                                localOcrInstalled = localOcrInstalled,
-                                onPick = { onPick(LOCAL_OCR_PROVIDER_ID) }
-                            )
-                        }
-                    }
                     items(providers, key = { it.id }) { provider ->
                         ProviderButton(provider = provider, onPick = onPick)
                     }
@@ -62,30 +51,6 @@ internal fun ProviderSelectDialog(
                     Text("取消")
                 }
             }
-        }
-    }
-}
-
-@Composable
-private fun LocalOcrProviderButton(
-    localOcrInstalled: Boolean,
-    onPick: () -> Unit
-) {
-    OutlinedButton(
-        onClick = onPick,
-        modifier = Modifier.fillMaxWidth()
-    ) {
-        Column(modifier = Modifier.fillMaxWidth()) {
-            Text("本地ML Kit")
-            Text(
-                if (localOcrInstalled) {
-                    "不支持latex公式等识别且准确率较低，正式搜题建议使用在线 OCR 例如 qwen-vl-ocr"
-                } else {
-                    "点击查看本地 ML Kit 说明"
-                },
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
     }
 }

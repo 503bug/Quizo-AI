@@ -17,15 +17,8 @@ internal class AnswerAgentNode(
 
     override suspend fun run(input: AnswerNodeInput, ctx: WorkflowContext): NodeResult<AnswerNodeOutput> {
         val models = input.models
-        val provider = when (models.route) {
-            ProcessingRoute.OCR_THEN_LLM -> requireNotNull(models.textProvider)
-            // 视觉路线（含已下线、仅旧历史可能残留的 AUDIO_AND_SCREEN）
-            else -> requireNotNull(models.visionProvider)
-        }
-        val model = when (models.route) {
-            ProcessingRoute.OCR_THEN_LLM -> models.textModel
-            else -> models.visionModel
-        }
+        val provider = requireNotNull(models.provider)
+        val model = models.model
         val assistantPrompt = when (models.route) {
             ProcessingRoute.OCR_THEN_LLM -> assistantPromptWithCopyMarker(models.assistant.textPrompt)
             else -> assistantPromptWithCopyMarker(models.assistant.visionPrompt)

@@ -3,7 +3,6 @@ package com.quizo.ai.feature.overlay.window
 import android.content.Context
 import android.view.WindowManager
 import com.quizo.ai.core.data.AppSettings
-import com.quizo.ai.feature.overlay.state.BubbleSlot
 import com.quizo.ai.feature.overlay.state.OverlayUiState
 
 /**
@@ -19,60 +18,40 @@ internal class BubbleGestureSink(
     val onLongPressHaptic: () -> Unit
 )
 
-/**
- * 管理屏幕上悬浮球窗口的创建/更新/销毁。
- *
- * 多悬浮窗功能已下线：这里永远只创建/更新 PRIMARY 一颗球，原来的 SECONDARY
- * （第二颗球）创建分支与第二个手势 sink 参数已删除。旧数据里的槽位信息
- * （[BubbleSlot.SECONDARY]）仅为兼容保留，见该枚举的废弃说明。
- */
+/** 管理屏幕上唯一悬浮球窗口的创建/更新/销毁。 */
 internal class OverlayBubbleCoordinator(
     private val context: Context,
     private val windowManager: WindowManager,
-    private val primarySink: BubbleGestureSink,
+    private val gestureSink: BubbleGestureSink,
     private val settingsProvider: () -> AppSettings,
     private val isStaticModeEnabled: () -> Boolean
 ) {
-    private val primaryController = BubbleWindowController(
+    private val controller = BubbleWindowController(
         context = context,
         windowManager = windowManager,
-        onSingleTap = primarySink.onSingleTap,
-        onDoubleTap = primarySink.onDoubleTap,
-        onLongPress = primarySink.onLongPress,
-        onLongPressHaptic = primarySink.onLongPressHaptic,
+        onSingleTap = gestureSink.onSingleTap,
+        onDoubleTap = gestureSink.onDoubleTap,
+        onLongPress = gestureSink.onLongPress,
+        onLongPressHaptic = gestureSink.onLongPressHaptic,
         isStaticModeEnabled = isStaticModeEnabled,
-        bubbleAppearanceSettings = { settingsProvider().automation.bubbleAppearance },
-        slotName = "primary"
+        bubbleAppearanceSettings = { settingsProvider().automation.bubbleAppearance }
     )
 
-    /** 把唯一的球挂上窗口。 */
+    /** 把悬浮球挂上窗口。 */
     fun attach() {
-        primaryController.show()
+        controller.show()
     }
 
-    /**
-     * 根据 UI 状态更新悬浮球外观。
-     *
-     * 只有一颗球，所有状态都画在它上面。
-     */
+    /** 根据 UI 状态更新悬浮球外观。 */
     fun update(state: OverlayUiState) {
-        primaryController.update(state.bubbleState, state.launchMode)
+        controller.update(state.bubbleState, state.launchMode)
     }
 
     /** 移除悬浮球窗口。 */
     fun destroy() {
-        primaryController.destroy()
+        controller.destroy()
     }
 
-    /**
-     * 返回槽位球的屏幕中心坐标。
-     *
-     * 第二颗球已下线：[BubbleSlot.SECONDARY] 一律回落到 PRIMARY（唯一的球）。
-     */
-    @Suppress("DEPRECATION")
-    fun centerOf(slot: BubbleSlot): Pair<Int, Int>? {
-        return when (slot) {
-            BubbleSlot.PRIMARY, BubbleSlot.SECONDARY -> primaryController.getBubbleCenter()
-        }
-    }
+    /** 返回悬浮球的屏幕中心坐标。 */
+    fun center(): Pair<Int, Int>? = controller.getBubbleCenter()
 }

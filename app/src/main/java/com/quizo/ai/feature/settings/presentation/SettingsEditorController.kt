@@ -5,14 +5,11 @@ import com.quizo.ai.core.data.AutomationSettings
 import com.quizo.ai.core.data.ImportedProviderConfig
 import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.data.ModelSelection
-import com.quizo.ai.core.data.ProviderPreset
 import com.quizo.ai.core.model.ProcessingRoute
 import com.quizo.ai.core.data.ScreenCaptureMethod
 import com.quizo.ai.core.data.SettingsRepository
-import com.quizo.ai.core.data.creatableProviderKinds
 import com.quizo.ai.core.data.defaultAssistant
 import com.quizo.ai.core.data.normalizeProviderBaseUrl
-import com.quizo.ai.core.llm.ProviderKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -25,29 +22,19 @@ internal class SettingsEditorController(
     private val repository: SettingsRepository
 ) {
     fun updateProvider(provider: ModelProviderConfig) {
-        val sanitizedProvider = if (provider.kind in creatableProviderKinds()) {
-            provider
-        } else {
-            provider.copy(
-                kind = ProviderKind.OPENAI_COMPATIBLE,
-                baseUrl = "https://api.openai.com/v1"
-            )
-        }
         scope.launch {
             repository.update { current ->
                 current.copy(
-                    providers = current.providers.map { if (it.id == provider.id) sanitizedProvider else it }
+                    providers = current.providers.map { if (it.id == provider.id) provider else it }
                 )
             }
         }
     }
 
-    fun addProvider(preset: ProviderPreset = ProviderPreset.CUSTOM) {
+    fun addProvider() {
         scope.launch {
             repository.update { current ->
-                val provider = when (preset) {
-                    ProviderPreset.CUSTOM -> ModelProviderConfig(name = "自定义提供方 ${current.providers.size + 1}")
-                }
+                val provider = ModelProviderConfig(name = "自定义提供方 ${current.providers.size + 1}")
                 current.copy(
                     providers = current.providers + provider,
                     selectedProviderId = provider.id

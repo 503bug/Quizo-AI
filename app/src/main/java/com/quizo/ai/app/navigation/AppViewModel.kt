@@ -30,7 +30,6 @@ import com.quizo.ai.feature.settings.presentation.ProviderImportOutcome
 import com.quizo.ai.core.data.AssistantPreset
 import com.quizo.ai.core.data.AutomationSettings
 import com.quizo.ai.core.data.ModelProviderConfig
-import com.quizo.ai.core.data.ProviderPreset
 import com.quizo.ai.core.data.ModelSelection
 import com.quizo.ai.core.model.ProcessingResult
 import com.quizo.ai.core.model.ProcessingRoute
@@ -195,8 +194,8 @@ class AppViewModel(application: Application) : AndroidViewModel(application) {
         settingsEditorController.updateProvider(provider)
     }
 
-    fun addProvider(preset: ProviderPreset = ProviderPreset.CUSTOM) {
-        settingsEditorController.addProvider(preset)
+    fun addProvider() {
+        settingsEditorController.addProvider()
     }
 
     fun importProvider(imported: ImportedProviderConfig): ProviderImportOutcome {

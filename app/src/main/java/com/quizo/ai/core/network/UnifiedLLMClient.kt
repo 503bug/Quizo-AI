@@ -6,18 +6,19 @@ import com.quizo.ai.core.llm.ChatMessage
 import com.quizo.ai.core.llm.LlmClient
 import com.quizo.ai.core.llm.LlmEvent
 import com.quizo.ai.core.llm.StreamRequest
+import com.quizo.ai.core.llm.NetworkClientProvider
+import com.quizo.ai.core.llm.ProviderConfig
 import com.quizo.ai.core.llm.ToolDef
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 
 internal class UnifiedLLMClient(
-    private val clientProvider: NetworkClientProvider = NetworkClientProvider(),
+    private val clientProvider: NetworkClientProvider = NetworkClientProvider(QuizoLlmLogger),
     private val json: Json = Json { ignoreUnknownKeys = true },
     private val safetyIdentifier: String? = null
 ) {
     private val tag = "QuizoUnifiedLLM"
     private val coreClient = LlmClient(clientProvider, QuizoLlmLogger)
-    private val providerResolver = ProviderConfigResolver()
 
     suspend fun stream(
         provider: ModelProviderConfig,
@@ -30,11 +31,10 @@ internal class UnifiedLLMClient(
         trustAllHttpsCertificates: Boolean = false
     ): Flow<LlmEvent> {
         AppDebugLogStore.i(tag, "stream provider=${provider.kind} model=$model imageCount=${imagesBase64.size} hasTools=${tools != null} trustAllHttps=$trustAllHttpsCertificates")
-        val resolvedProvider = providerResolver.resolve(provider, trustAllHttpsCertificates)
 
         return coreClient.stream(
             StreamRequest(
-                provider = resolvedProvider,
+                provider = provider.toProviderConfig(),
                 model = model,
                 systemPrompt = systemPrompt,
                 userPrompt = userPrompt,
@@ -56,10 +56,9 @@ internal class UnifiedLLMClient(
         trustAllHttpsCertificates: Boolean = false
     ): Flow<LlmEvent> {
         AppDebugLogStore.i(tag, "streamMessages provider=${provider.kind} model=$model messageCount=${messages.size} hasTools=${tools != null} trustAllHttps=$trustAllHttpsCertificates")
-        val resolvedProvider = providerResolver.resolve(provider, trustAllHttpsCertificates)
         return coreClient.stream(
             StreamRequest(
-                provider = resolvedProvider,
+                provider = provider.toProviderConfig(),
                 model = model,
                 messages = messages,
                 tools = tools,
@@ -83,3 +82,7 @@ internal class UnifiedLLMClient(
         }
 
 }
+
+/** 提供方配置 → 传输层配置的投影。 */
+internal fun ModelProviderConfig.toProviderConfig(): ProviderConfig =
+    ProviderConfig(kind = kind, baseUrl = baseUrl, apiKey = apiKey)

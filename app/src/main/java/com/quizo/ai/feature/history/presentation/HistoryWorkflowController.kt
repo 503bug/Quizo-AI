@@ -5,7 +5,6 @@ import com.quizo.ai.core.data.HistoryCommandResult
 import com.quizo.ai.core.data.HistoryMarkerColor
 import com.quizo.ai.core.data.QuestionCardArtifact
 import com.quizo.ai.core.data.ModelSelection
-import com.quizo.ai.core.data.ModelPurpose
 import com.quizo.ai.core.data.SettingsRepository
 import com.quizo.ai.core.data.currentModelSelection
 import com.quizo.ai.core.model.ProcessingResult
@@ -33,7 +32,6 @@ sealed interface HistoryDetailOperation {
 data class HistoryDetailUiState(
     val result: ProcessingResult,
     val operation: HistoryDetailOperation,
-    val conversationModelPurpose: ModelPurpose,
     val conversationModelSelection: ModelSelection,
     val conversationModelLabel: String
 )
@@ -160,11 +158,6 @@ internal fun buildHistoryDetailStates(
     settings: AppSettings
 ): Map<String, HistoryDetailUiState> {
     return state.results.associate { result ->
-        val purpose = when (result.route) {
-            ProcessingRoute.OCR_THEN_LLM -> ModelPurpose.TEXT
-            // 已下线的 AUDIO_AND_SCREEN 只可能来自旧历史记录，按多模态对话模型处理
-            else -> ModelPurpose.VISION
-        }
         val selection = modelOverrides[result.id] ?: settings.currentModelSelection()
         val operation = when (val task = state.activeTasks[result.id]) {
             null -> HistoryDetailOperation.Idle
@@ -179,13 +172,11 @@ internal fun buildHistoryDetailStates(
         result.id to HistoryDetailUiState(
             result = result,
             operation = operation,
-            conversationModelPurpose = purpose,
             conversationModelSelection = selection,
             conversationModelLabel = selection.model.takeIf(String::isNotBlank)
-                ?: when (purpose) {
-                    ModelPurpose.TEXT -> "选择文本模型"
-                    ModelPurpose.VISION -> "选择多模态模型"
-                    ModelPurpose.OCR -> "选择模型"
+                ?: when (result.route) {
+                    ProcessingRoute.OCR_THEN_LLM -> "选择文本模型"
+                    ProcessingRoute.MULTIMODAL_DIRECT -> "选择多模态模型"
                 }
         )
     }

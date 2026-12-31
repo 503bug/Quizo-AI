@@ -11,11 +11,6 @@ import org.junit.Assert.assertEquals
  */
 class ExampleUnitTest {
     @Test
-    fun addition_isCorrect() {
-        assertEquals(4, 2 + 2)
-    }
-
-    @Test
     fun parseMarkdown_extractsCopyMarkerEmbeddedInSentence() {
         val result = parseMarkdown("**答案**：定义派生类构造函数时，通过[copy:初始化列表]调用基类构造函数。")
 

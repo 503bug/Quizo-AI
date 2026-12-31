@@ -30,8 +30,6 @@ internal fun automationActionLabel(result: ProcessingResult): String {
 internal fun ProcessingRoute.displayName(): String = when (this) {
     ProcessingRoute.OCR_THEN_LLM -> "OCR"
     ProcessingRoute.MULTIMODAL_DIRECT -> "多模态"
-    // 已下线的 AUDIO_AND_SCREEN（旧历史）统一显示为 OCR
-    else -> "OCR"
 }
 
 internal fun formatHistoryDetailHeader(result: ProcessingResult): String {

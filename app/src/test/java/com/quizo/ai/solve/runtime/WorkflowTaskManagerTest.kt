@@ -17,7 +17,7 @@ import com.quizo.ai.solve.model.WorkflowTaskKind
 import com.quizo.ai.solve.model.WorkflowTaskStatus
 import com.quizo.ai.solve.model.ConversationIntent
 import com.quizo.ai.core.data.defaultAssistant
-import com.quizo.ai.core.data.defaultProvider
+import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.solve.workflow.ProcessingPipeline
 import com.quizo.ai.solve.workflow.AnswerNodeOutput
 import com.quizo.ai.solve.workflow.AnswerWorkflowOutput
@@ -525,8 +525,8 @@ private class FakeConversationWorkflow : ConversationWorkflowEngine {
             historyId = existingResult.id,
             turnId = turnId,
             startedResult = started,
-            provider = requireNotNull(models.textProvider),
-            model = models.textModel,
+            provider = requireNotNull(models.provider),
+            model = models.model,
             messages = emptyList(),
             firstDeltaTimeoutMillis = models.firstDeltaTimeoutMillis,
             trustAllHttpsCertificates = false
@@ -673,15 +673,13 @@ private class FakeQuizoWorkflowEngine : QuizoWorkflowEngine {
 }
 
 private fun testModels(): ProcessingPipeline.ResolvedModels {
-    val provider = defaultProvider()
+    val provider = ModelProviderConfig()
     return ProcessingPipeline.ResolvedModels(
         assistant = defaultAssistant(),
         ocrProvider = provider,
         ocrModel = "ocr",
-        textProvider = provider,
-        textModel = "text",
-        visionProvider = provider,
-        visionModel = "vision",
+        provider = provider,
+        model = "text",
         firstDeltaTimeoutMillis = 1_000L,
         route = ProcessingRoute.OCR_THEN_LLM,
         usingLocalOcr = false,

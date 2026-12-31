@@ -36,12 +36,11 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import com.quizo.ai.core.data.ModelProviderConfig
-import com.quizo.ai.core.data.creatableProviderKinds
+import com.quizo.ai.core.llm.ProviderKind
 import com.quizo.ai.core.data.displayName
 import com.quizo.ai.core.data.parseImportedProviderConfig
 import com.quizo.ai.core.data.requestPreviewUrl
 import com.quizo.ai.core.ui.components.DraftOutlinedTextField
-import com.quizo.ai.core.llm.ProviderKind
 
 @Composable
 fun ProviderEditor(
@@ -105,7 +104,7 @@ fun ProviderEditor(
 
         ProviderTypeSelector(
             kind = provider.kind,
-            availableKinds = creatableProviderKinds(),
+            availableKinds = ProviderKind.entries,
             enabled = !readOnly,
             onChange = { nextKind ->
                 onChange(provider.copy(kind = nextKind))
