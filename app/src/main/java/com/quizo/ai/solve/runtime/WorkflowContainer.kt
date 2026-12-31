@@ -2,7 +2,6 @@ package com.quizo.ai.solve.runtime
 
 import android.content.Context
 import com.quizo.ai.core.data.SettingsRepository
-import com.quizo.ai.core.data.availableProviders
 import com.quizo.ai.core.data.document.DocumentRepository
 import com.quizo.ai.core.data.questionbank.QuestionBankRepository
 import com.quizo.ai.platform.capture.ocr.LocalOcrManager
@@ -36,7 +35,7 @@ internal class WorkflowContainer(
         questionBankEnabledProvider = { settingsRepository.read().questionBankEnabled },
         verificationEnabledProvider = { settingsRepository.read().verificationEnabled },
         verificationAiModelsProvider = { settingsRepository.read().verificationAiModels },
-        providersProvider = { settingsRepository.read().availableProviders() },
+        providersProvider = { settingsRepository.read().providers },
         documentRepository = documentRepository
     )
     private val conversationWorkflow = ConversationWorkflow(

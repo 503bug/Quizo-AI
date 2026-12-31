@@ -36,13 +36,11 @@ internal class BubbleWindowController(
     private val onLongPressHaptic: () -> Unit,
     private val isStaticModeEnabled: () -> Boolean,
     private val bubbleAppearanceSettings: () -> BubbleAppearanceSettings,
-    /** 初始落点，两颗球错开摆放，避免完全重叠。 */
+    /** 初始落点。 */
     private val initialX: Int = 32,
     private val initialY: Int = 360,
-    /** 日志里区分是哪颗球。 */
-    private val slotName: String = "primary"
 ) {
-    private val logTag = "QuizoBubbleWindow-" + slotName
+    private val logTag = "QuizoBubbleWindow"
     private var bubbleView: FrameLayout? = null
     private var surfaceView: FrameLayout? = null
     private var shadowView: View? = null

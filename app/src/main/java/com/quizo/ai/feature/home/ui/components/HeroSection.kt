@@ -44,7 +44,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.quizo.ai.core.model.ProcessingRoute
-import com.quizo.ai.core.model.selectableRoutes
 import com.quizo.ai.core.data.ScreenCaptureMethod
 
 @Composable
@@ -187,8 +186,7 @@ private fun ProcessingRouteSelector(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            // AUDIO_AND_SCREEN 已下线：可选路线列表不再包含它（见 ProcessingRoute.selectableRoutes）。
-            ProcessingRoute.selectableRoutes.forEach { item ->
+            ProcessingRoute.entries.forEach { item ->
                 val isSelected = route == item
                 val (title, subtitle, icon) = when (item) {
                     ProcessingRoute.OCR_THEN_LLM -> Triple("OCR 模式", "提取文字后分析", Icons.Default.Language)

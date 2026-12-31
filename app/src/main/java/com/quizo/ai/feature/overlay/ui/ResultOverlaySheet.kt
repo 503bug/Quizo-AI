@@ -119,7 +119,6 @@ internal fun ResultOverlaySheet(
                     ResultImageCard(uiState)
                     when (uiState.effectiveRoute) {
                         ProcessingRoute.OCR_THEN_LLM -> OcrResultCard(uiState)
-                        // 多模态直出不显示 OCR 卡片；已下线的 AUDIO_AND_SCREEN（旧历史）统一按无卡片处理
                         else -> Unit
                     }
                     VerificationCard(

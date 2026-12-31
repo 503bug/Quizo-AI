@@ -3,7 +3,7 @@ package com.quizo.ai.solve.workflow
 import com.quizo.ai.core.model.AutomationActionType
 import com.quizo.ai.solve.model.AutomationResult
 import com.quizo.ai.core.data.ModelProviderConfig
-import com.quizo.ai.core.network.NetworkClientProvider
+import com.quizo.ai.core.llm.NetworkClientProvider
 import com.quizo.ai.core.network.UnifiedLLMClient
 import com.quizo.ai.core.llm.LlmEvent
 import com.quizo.ai.core.llm.ProviderKind
@@ -38,8 +38,6 @@ class AutomationImageLiveTest {
             baseUrl = requireNotNull(baseUrl).removeSuffix("/responses").trimEnd('/'),
             apiKey = requireNotNull(apiKey),
             chatModel = model,
-            visionModel = model,
-            ocrModel = model
         )
         val client = UnifiedLLMClient(NetworkClientProvider())
 

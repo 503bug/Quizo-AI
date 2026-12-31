@@ -43,8 +43,6 @@ import androidx.compose.ui.unit.dp
 import com.quizo.ai.core.data.AppSettings
 import com.quizo.ai.core.data.ImportedProviderConfig
 import com.quizo.ai.core.data.ModelProviderConfig
-import com.quizo.ai.core.data.ProviderPreset
-import com.quizo.ai.core.data.availableProviders
 import com.quizo.ai.core.data.displayName
 import com.quizo.ai.core.data.parseImportedProviderConfig
 import com.quizo.ai.core.llm.RemoteModelOption
@@ -59,7 +57,7 @@ import kotlinx.coroutines.launch
 fun ProviderSettingsScreen(
     scrollRoute: String,
     settings: AppSettings,
-    onAddProvider: (ProviderPreset) -> Unit,
+    onAddProvider: () -> Unit,
     onDeleteProvider: (String) -> Unit,
     onOpenProvider: (String) -> Unit,
     onImportProvider: (ImportedProviderConfig) -> ProviderImportOutcome,
@@ -90,7 +88,7 @@ fun ProviderSettingsScreen(
             ModelDetectionStatus.SUCCESS -> {
                 // 检测成功且该提供方的模型仍是空或占位默认值时，弹一次性的模型选择
                 // 弹窗（弹窗本身就是提示）；用户不选则 chatModel 保持原样。
-                val importedChatModel = settings.availableProviders()
+                val importedChatModel = settings.providers
                     .firstOrNull { it.id == pending.providerId }
                     ?.chatModel.orEmpty()
                 val modelStillPlaceholder = importedChatModel.isBlank() ||
@@ -166,14 +164,14 @@ fun ProviderSettingsScreen(
                         }) {
                             Text("粘贴导入")
                         }
-                        TextButton(onClick = { onAddProvider(ProviderPreset.CUSTOM) }) {
+                        TextButton(onClick = { onAddProvider() }) {
                             Text("新增自定义")
                         }
                     }
                 }
             }
         }
-        if (settings.availableProviders().isEmpty()) {
+        if (settings.providers.isEmpty()) {
             item {
                 Text(
                     text = "暂无提供方，可点「新增自定义」或「粘贴导入」添加",
@@ -186,7 +184,7 @@ fun ProviderSettingsScreen(
                 )
             }
         }
-        items(settings.availableProviders(), key = { it.id }) { provider ->
+        items(settings.providers, key = { it.id }) { provider ->
             ProviderListItem(
                 provider = provider,
                 onOpenProvider = onOpenProvider,
@@ -196,7 +194,7 @@ fun ProviderSettingsScreen(
         item { Spacer(modifier = Modifier.height(80.dp)) }
     }
 
-    val deleteTarget = settings.availableProviders().firstOrNull { it.id == deleteTargetId }
+    val deleteTarget = settings.providers.firstOrNull { it.id == deleteTargetId }
     if (deleteTarget != null) {
         DeleteConfirmDialog(
             title = "删除提供方",

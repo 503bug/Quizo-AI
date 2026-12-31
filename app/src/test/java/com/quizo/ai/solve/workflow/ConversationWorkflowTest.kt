@@ -1,7 +1,7 @@
 package com.quizo.ai.solve.workflow
 
 import com.quizo.ai.core.data.defaultAssistant
-import com.quizo.ai.core.data.defaultProvider
+import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.network.UnifiedLLMClient
 import com.quizo.ai.core.model.FollowUpTurn
 import com.quizo.ai.core.model.AnswerVersion
@@ -122,15 +122,13 @@ class ConversationWorkflowTest {
     )
 
     private fun models(): ProcessingPipeline.ResolvedModels {
-        val provider = defaultProvider()
+        val provider = ModelProviderConfig()
         return ProcessingPipeline.ResolvedModels(
             assistant = defaultAssistant(),
             ocrProvider = provider,
             ocrModel = "ocr",
-            textProvider = provider,
-            textModel = "text",
-            visionProvider = provider,
-            visionModel = "vision",
+            provider = provider,
+            model = "text",
             firstDeltaTimeoutMillis = 1_000L,
             route = ProcessingRoute.OCR_THEN_LLM,
             usingLocalOcr = false,

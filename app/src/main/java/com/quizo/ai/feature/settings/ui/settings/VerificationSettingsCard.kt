@@ -32,7 +32,6 @@ import androidx.compose.ui.unit.dp
 import com.quizo.ai.core.data.AppSettings
 import com.quizo.ai.core.data.MAX_VERIFICATION_AI_MODELS
 import com.quizo.ai.core.data.ModelSelection
-import com.quizo.ai.core.data.availableProviders
 import com.quizo.ai.feature.settings.ui.model.components.CustomModelDialog
 import com.quizo.ai.feature.settings.ui.model.components.ModelPickerDialog
 import com.quizo.ai.feature.settings.ui.provider.ProviderSelectDialog
@@ -91,7 +90,7 @@ internal fun VerificationAiModelsCard(
     var pickingSlot by remember { mutableStateOf<Int?>(null) }
     var pickingProviderId by remember { mutableStateOf<String?>(null) }
     var customModelTitle by remember { mutableStateOf<String?>(null) }
-    val providers = settings.availableProviders()
+    val providers = settings.providers
 
     // 把选好的模型写进槽位：已有槽位替换，pickingSlot == models.size 时追加。
     fun applySelection(selection: ModelSelection) {
@@ -176,8 +175,6 @@ internal fun VerificationAiModelsCard(
     if (pickingSlot != null && pickingProviderId == null) {
         ProviderSelectDialog(
             providers = providers,
-            includeLocalOcr = false,
-            localOcrInstalled = settings.localOcr.installed,
             title = "选择交叉核验模型提供方",
             onDismiss = { pickingSlot = null },
             onPick = { pickingProviderId = it }

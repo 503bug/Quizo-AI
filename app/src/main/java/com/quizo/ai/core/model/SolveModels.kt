@@ -9,36 +9,15 @@ import com.quizo.ai.core.data.verification.VerificationResult
 @Serializable
 enum class ProcessingRoute {
     OCR_THEN_LLM,
-    MULTIMODAL_DIRECT,
-
-    /**
-     * 已下线的「语音 + 画面」路线：只为兼容旧历史记录反序列化而保留，
-     * 永不新建；[normalizedForStorage] 会把已存的该路由迁回 [OCR_THEN_LLM]。
-     */
-    @Deprecated("已下线，仅为兼容旧历史记录反序列化而保留，永不新建")
-    AUDIO_AND_SCREEN
+    MULTIMODAL_DIRECT
 }
 
 /** 窄区域（悬浮球面板、历史列表）用的短名。 */
 val ProcessingRoute.shortLabel: String
     get() = when (this) {
         ProcessingRoute.OCR_THEN_LLM -> "OCR模式"
-        // 已下线的语音+画面路线（仅旧历史记录可能带）按多模态兜底显示。
-        else -> "多模态模式"
+        ProcessingRoute.MULTIMODAL_DIRECT -> "多模态模式"
     }
-
-/**
- * 旧数据迁移用：已下线的 [ProcessingRoute.AUDIO_AND_SCREEN] 迁回 [ProcessingRoute.OCR_THEN_LLM]，
- * 其它路线原样返回。[AppSettings.normalize] 在每次读写存储时都会调用，
- * 所以旧历史记录里的语音路线会在首次读取后统一变成 OCR 路线。
- */
-@Suppress("DEPRECATION")
-internal fun ProcessingRoute.normalizedForStorage(): ProcessingRoute =
-    if (this == ProcessingRoute.AUDIO_AND_SCREEN) ProcessingRoute.OCR_THEN_LLM else this
-
-/** 用户可选的路线：已下线的 [AUDIO_AND_SCREEN] 不在其中（UI 入口已删）。 */
-val ProcessingRoute.Companion.selectableRoutes: List<ProcessingRoute>
-    get() = @Suppress("DEPRECATION") ProcessingRoute.entries.filterNot { it == ProcessingRoute.AUDIO_AND_SCREEN }
 
 @Serializable
 data class ProcessingResult(
@@ -55,15 +34,6 @@ data class ProcessingResult(
     val automationThought: String = "",
     val automationAction: AutomationActionRecord? = null,
     val automationActionDelivery: AutomationActionDelivery = AutomationActionDelivery.COMPLETED,
-    /**
-     * 已废弃：语音功能的转写文本。语音功能已下线，此字段仅为兼容旧历史记录
-     * 反序列化而保留，新代码不再填充，恒为空。
-     */
-    @Deprecated("语音功能已下线，仅为兼容旧历史记录保留，恒为空")
-    val audioTranscript: String = "",
-    /** 已废弃：语音功能的录音时长。同上，仅为兼容旧历史记录保留，恒为 0。 */
-    @Deprecated("语音功能已下线，仅为兼容旧历史记录保留，恒为 0")
-    val audioDurationMillis: Long = 0L,
     val screenshotBase64: String? = null,
     val screenshotPath: String? = null,
     val screenshotPaths: List<String> = emptyList(),
@@ -215,18 +185,6 @@ fun ProcessingResult.displayedAnswerVersions(): List<AnswerVersion> {
 
 fun ProcessingResult.latestAnswerText(): String {
     return displayedAnswerVersions().lastOrNull()?.text ?: answer
-}
-
-fun ProcessingResult.withAppendedAnswerVersion(newAnswer: String): ProcessingResult {
-    val existingVersions = displayedAnswerVersions().toMutableList()
-    if (newAnswer.isNotBlank()) existingVersions += AnswerVersion(newAnswer)
-    return copy(answer = newAnswer, answerVersions = existingVersions)
-}
-
-fun ProcessingResult.withMergedAnswerVersionsFrom(previous: ProcessingResult): ProcessingResult {
-    val mergedVersions = previous.displayedAnswerVersions().toMutableList()
-    answer.takeIf(String::isNotBlank)?.let { mergedVersions += AnswerVersion(it) }
-    return copy(answerVersions = mergedVersions)
 }
 
 fun FollowUpTurn.displayedAssistantVersions(): List<AnswerVersion> {

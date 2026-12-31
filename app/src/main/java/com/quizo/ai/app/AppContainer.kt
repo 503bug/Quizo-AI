@@ -7,15 +7,16 @@ import com.quizo.ai.core.data.SettingsStore
 import com.quizo.ai.core.data.document.DocumentRepository
 import com.quizo.ai.core.data.questionbank.QuestionBankRepository
 import com.quizo.ai.platform.capture.ocr.LocalOcrManager
-import com.quizo.ai.core.network.NetworkClientProvider
+import com.quizo.ai.core.llm.NetworkClientProvider
 import com.quizo.ai.core.network.ProviderModelsApi
+import com.quizo.ai.core.network.QuizoLlmLogger
 import com.quizo.ai.core.network.UnifiedLLMClient
 import com.quizo.ai.core.network.update.AppUpdateApi
 import com.quizo.ai.solve.runtime.WorkflowContainer
 import java.security.MessageDigest
 
 internal class AppContainer(appContext: Context) {
-    val networkClientProvider = NetworkClientProvider()
+    val networkClientProvider = NetworkClientProvider(QuizoLlmLogger)
     val settingsStore = SettingsStore(appContext)
     val providerModelsApi = ProviderModelsApi(
         clientProvider = networkClientProvider

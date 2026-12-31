@@ -5,7 +5,6 @@ import com.quizo.ai.feature.settings.ui.provider.ProviderSelectDialog
 import androidx.compose.runtime.Composable
 import com.quizo.ai.core.data.AppSettings
 import com.quizo.ai.core.data.ModelSelection
-import com.quizo.ai.core.data.availableProviders
 import com.quizo.ai.core.network.ProviderModelsApi
 import com.quizo.ai.feature.settings.ui.model.components.CustomModelDialog
 import com.quizo.ai.feature.settings.ui.model.components.ModelPickerDialog
@@ -60,9 +59,7 @@ private fun ProviderSelectionDialogHost(
     if (!state.providerPickerOpen) return
     // 单模型制：OCR 固定本地 ML Kit，提供方选择只列出真实提供方（不挂本地 OCR 选项）。
     ProviderSelectDialog(
-        providers = settings.availableProviders(),
-        includeLocalOcr = false,
-        localOcrInstalled = settings.localOcr.installed,
+        providers = settings.providers,
         title = "选择提供方",
         onDismiss = { onStateChange(state.copy(providerPickerOpen = false)) },
         onPick = { providerId ->
@@ -87,7 +84,7 @@ private fun ModelPickerDialogHost(
     onToggleFavoriteModel: (String, String) -> Unit,
     providerModelsApi: ProviderModelsApi
 ) {
-    val pickerProvider = settings.availableProviders().firstOrNull { it.id == state.modelPickerProviderId }
+    val pickerProvider = settings.providers.firstOrNull { it.id == state.modelPickerProviderId }
     if (pickerProvider != null) {
         ModelPickerDialog(
             provider = pickerProvider,
@@ -142,7 +139,7 @@ private fun ModelPickerDialogHost(
 
     // 提供方详情页“查看可用模型”预览弹窗：纯只读展示，点选只关闭，
     // 不把模型写为当前模型。当前模型只在「模型设置」页设置。
-    val previewProvider = settings.availableProviders().firstOrNull { it.id == state.providerModelsPreviewId }
+    val previewProvider = settings.providers.firstOrNull { it.id == state.providerModelsPreviewId }
     if (previewProvider != null) {
         ModelPickerDialog(
             provider = previewProvider,

@@ -5,7 +5,6 @@ import com.quizo.ai.platform.capture.CaptureLaunchMode
 import com.quizo.ai.feature.overlay.state.OverlayUiState
 
 import com.quizo.ai.feature.overlay.state.BubbleEvent
-import com.quizo.ai.feature.overlay.state.BubbleSlot
 import com.quizo.ai.feature.overlay.state.BubbleState
 import com.quizo.ai.feature.overlay.state.BubbleStateMachine
 import com.quizo.ai.core.debug.AppDebugLogStore
@@ -54,9 +53,9 @@ internal class OverlayInteractionController(
         }
     }
 
-    fun handleSingleTap(slot: BubbleSlot = BubbleSlot.PRIMARY) {
+    fun handleSingleTap() {
         val currentState = bubbleStateMachine.currentState
-        AppDebugLogStore.i(tag, "handleSingleTap slot=$slot state=${currentState::class.simpleName}")
+        AppDebugLogStore.i(tag, "handleSingleTap state=${currentState::class.simpleName}")
 
         when (currentState) {
             is BubbleState.MultiPageCapture -> {
@@ -80,9 +79,9 @@ internal class OverlayInteractionController(
         }
     }
 
-    fun handleLongPress(slot: BubbleSlot = BubbleSlot.PRIMARY, anchorX: Int = 0, anchorY: Int = 0) {
+    fun handleLongPress(anchorX: Int = 0, anchorY: Int = 0) {
         val currentState = bubbleStateMachine.currentState
-        AppDebugLogStore.i(tag, "handleLongPress slot=$slot state=${currentState::class.simpleName} anchor=($anchorX,$anchorY)")
+        AppDebugLogStore.i(tag, "handleLongPress state=${currentState::class.simpleName} anchor=($anchorX,$anchorY)")
 
         when (currentState) {
             is BubbleState.MultiPageCapture -> {
@@ -108,9 +107,9 @@ internal class OverlayInteractionController(
         }
     }
 
-    fun handleDoubleTap(slot: BubbleSlot = BubbleSlot.PRIMARY, anchorX: Int = 0, anchorY: Int = 0) {
+    fun handleDoubleTap(anchorX: Int = 0, anchorY: Int = 0) {
         val currentState = bubbleStateMachine.currentState
-        AppDebugLogStore.i(tag, "handleDoubleTap slot=$slot state=${currentState::class.simpleName}")
+        AppDebugLogStore.i(tag, "handleDoubleTap state=${currentState::class.simpleName}")
 
         when (currentState) {
             is BubbleState.MultiPageCapture,

@@ -1,6 +1,6 @@
 package com.quizo.ai.solve.workflow.tools
 
-import com.quizo.ai.core.network.ToolDef
+import com.quizo.ai.core.llm.ToolDef
 import kotlinx.serialization.json.JsonObject
 
 internal interface AgentTool {

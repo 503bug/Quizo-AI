@@ -2,7 +2,6 @@ package com.quizo.ai.feature.history.presentation
 
 import com.quizo.ai.core.data.AppSettings
 import com.quizo.ai.core.data.ModelProviderConfig
-import com.quizo.ai.core.data.ModelPurpose
 import com.quizo.ai.core.data.ModelSelection
 import com.quizo.ai.core.model.ProcessingResult
 import com.quizo.ai.core.model.ProcessingRoute
@@ -43,7 +42,6 @@ class HistoryWorkflowControllerTest {
         ).getValue(result.id)
 
         assertEquals(result, detail.result)
-        assertEquals(ModelPurpose.TEXT, detail.conversationModelPurpose)
         assertEquals(override, detail.conversationModelSelection)
         assertEquals("conversation-model", detail.conversationModelLabel)
         assertTrue(detail.operation is HistoryDetailOperation.SendingFollowUp)
@@ -76,7 +74,6 @@ class HistoryWorkflowControllerTest {
             )
         ).getValue(result.id)
 
-        assertEquals(ModelPurpose.VISION, detail.conversationModelPurpose)
         assertEquals(
             ModelSelection(provider.id, "nemotron-3.5-super-vl:free"),
             detail.conversationModelSelection

@@ -400,7 +400,6 @@ private fun historyMessageItemIndex(
 ): Int? {
     var index = 1 // header
     if (screenshots.isNotEmpty()) index++
-    // 已下线的 AUDIO_AND_SCREEN（旧历史）与 OCR 一样在初始问题前占一个条目
     if (result.route != com.quizo.ai.core.model.ProcessingRoute.MULTIMODAL_DIRECT) {
         if (messageId == "${result.id}:initial-question") return index
         index++

@@ -10,7 +10,6 @@ import android.graphics.Bitmap
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
-import com.quizo.ai.feature.overlay.state.BubbleSlot
 import com.quizo.ai.feature.overlay.state.BubbleState
 import com.quizo.ai.feature.overlay.state.BubbleStateMachine
 import com.quizo.ai.core.data.SettingsRepository
@@ -98,9 +97,6 @@ internal class OverlayViewModel(
 
     fun openCropSheet() {
         AppDebugLogStore.i(tag, "openCropSheet launchMode=${_uiState.value.launchMode}")
-        _uiState.update {
-            it.copy(activeSlot = BubbleSlot.PRIMARY)
-        }
         if (_uiState.value.launchMode == CaptureLaunchMode.AUTO) {
             AppDebugLogStore.i(tag, "openCropSheet delegated to processFullScreen for auto mode")
             processFullScreen()
@@ -187,9 +183,6 @@ internal class OverlayViewModel(
      * 进入多页截图模式
      */
     fun enterMultiPageCaptureMode() {
-        _uiState.update {
-            it.copy(activeSlot = BubbleSlot.PRIMARY)
-        }
         multiPageCaptureController.enter()
     }
 
@@ -233,9 +226,8 @@ internal class OverlayViewModel(
     /**
      * 处理单击事件（根据当前状态决定行为）
      */
-    fun handleSingleTap(slot: BubbleSlot = BubbleSlot.PRIMARY) {
-        markInteractingSlot(slot)
-        interactionController.handleSingleTap(slot)
+    fun handleSingleTap() {
+        interactionController.handleSingleTap()
     }
 
     /**
@@ -244,9 +236,8 @@ internal class OverlayViewModel(
      * - Idle/ShowingLetters/Copied/Error：进入多图截图模式
      * - Processing 等：展开扇形菜单
      */
-    fun handleLongPress(anchorX: Int = 0, anchorY: Int = 0, slot: BubbleSlot = BubbleSlot.PRIMARY) {
-        markInteractingSlot(slot)
-        interactionController.handleLongPress(slot, anchorX, anchorY)
+    fun handleLongPress(anchorX: Int = 0, anchorY: Int = 0) {
+        interactionController.handleLongPress(anchorX, anchorY)
     }
 
     /**
@@ -255,25 +246,8 @@ internal class OverlayViewModel(
      * - Processing：取消处理
      * - Idle/ShowingLetters/Copied/Error：展开扇形菜单
      */
-    fun handleDoubleTap(anchorX: Int = 0, anchorY: Int = 0, slot: BubbleSlot = BubbleSlot.PRIMARY) {
-        markInteractingSlot(slot)
-        interactionController.handleDoubleTap(slot, anchorX, anchorY)
-    }
-
-    /**
-     * 记录「这次是点哪颗球」。
-     *
-     * 正在处理时不改 owner——否则随手点一下另一颗球，加载动画会整个跳过去。
-     * 空闲时才切换，这样双击弹出的菜单也会长在球旁边。
-     */
-    private fun markInteractingSlot(slot: BubbleSlot) {
-        val current = bubbleStateMachine.currentState
-        val busy = current is BubbleState.Processing ||
-            current is BubbleState.MultiPageCapture ||
-            current is BubbleState.MultiPageCapturing
-        if (busy) return
-        if (_uiState.value.activeSlot == slot) return
-        _uiState.update { it.copy(activeSlot = slot) }
+    fun handleDoubleTap(anchorX: Int = 0, anchorY: Int = 0) {
+        interactionController.handleDoubleTap(anchorX, anchorY)
     }
 
     override fun onCleared() {

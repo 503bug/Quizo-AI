@@ -230,13 +230,8 @@ internal class QuizoWorkflowFactory(
     private suspend fun verificationEnabled(): Boolean =
         verificationEnabledProvider?.invoke() ?: true
 
-    /** 本次作答的 AI 提供方与模型（与 AnswerAgentNode 取模型的方式一致）。 */
     private fun aiProviderAndModel(models: ProcessingPipeline.ResolvedModels): Pair<ModelProviderConfig?, String> =
-        when (models.route) {
-            ProcessingRoute.OCR_THEN_LLM -> models.textProvider to models.textModel
-            // 视觉路线（含已下线、仅旧历史可能残留的 AUDIO_AND_SCREEN）
-            else -> models.visionProvider to models.visionModel
-        }
+        models.provider to models.model
 
     private fun isAiAvailable(models: ProcessingPipeline.ResolvedModels): Boolean {
         val (provider, model) = aiProviderAndModel(models)
@@ -693,11 +688,8 @@ internal class QuizoWorkflowFactory(
         )
     }
 
-    /** OCR 走文本模型，视觉模式走视觉模型。 */
-    private fun modelSummaryOf(models: ProcessingPipeline.ResolvedModels): String = when (models.route) {
-        ProcessingRoute.OCR_THEN_LLM -> pipeline.buildModelSummary(models.textModel, models.textProvider?.name)
-        else -> pipeline.buildModelSummary(models.visionModel, models.visionProvider?.name)
-    }
+    private fun modelSummaryOf(models: ProcessingPipeline.ResolvedModels): String =
+        pipeline.buildModelSummary(models.model, models.provider?.name)
 
     override suspend fun prepareBaseResult(
         models: ProcessingPipeline.ResolvedModels,
@@ -887,9 +879,9 @@ internal class QuizoWorkflowFactory(
         }
         // 单次模型作答（非验证路径）：到这里才真正需要 AI 模型，验一次。
         if (models.route == ProcessingRoute.OCR_THEN_LLM) {
-            pipeline.validateOcrThenLlmModels(models)
+            pipeline.validateModels(models)
         } else {
-            pipeline.validateVisionModels(models)
+            pipeline.validateModels(models)
         }
         val answerNode = AnswerAgentNode(
             unifiedClient = unifiedClient,
@@ -1163,9 +1155,9 @@ internal class QuizoWorkflowFactory(
         }
         // 跑自动化模型前才验全量模型配置（题库命中 / 题库+文档验证已在前面处理完）。
         if (models.route == ProcessingRoute.OCR_THEN_LLM) {
-            pipeline.validateOcrThenLlmModels(models)
+            pipeline.validateModels(models)
         } else {
-            pipeline.validateVisionModels(models)
+            pipeline.validateModels(models)
         }
         val automationNode = AutomationAgentNode(
             unifiedClient = unifiedClient,

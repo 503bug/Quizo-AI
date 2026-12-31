@@ -88,7 +88,6 @@ internal fun HistoryDetailContent(
                     HistoryScreenshots(screenshots, onSingleImagePositioned, onPreviewImage)
                 }
             }
-            // 已下线的 AUDIO_AND_SCREEN（旧历史）统一按 OCR 结果显示：语音转写字段已废弃，
             // 旧记录里若存有文本仍按原文卡片展示。
             if (result.route != ProcessingRoute.MULTIMODAL_DIRECT) {
                 item {

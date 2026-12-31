@@ -30,8 +30,6 @@ class OpenAiChatAdapterLiveTest {
             baseUrl = resolvedBaseUrl,
             apiKey = resolvedApiKey,
             chatModel = model,
-            visionModel = model,
-            ocrModel = model
         )
 
         val client = UnifiedLLMClient(NetworkClientProvider())

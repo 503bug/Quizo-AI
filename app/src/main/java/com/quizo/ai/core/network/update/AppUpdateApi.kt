@@ -2,7 +2,7 @@ package com.quizo.ai.core.network.update
 
 import com.quizo.ai.BuildConfig
 import com.quizo.ai.core.debug.AppDebugLogStore
-import com.quizo.ai.core.network.NetworkClientProvider
+import com.quizo.ai.core.llm.NetworkClientProvider
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json

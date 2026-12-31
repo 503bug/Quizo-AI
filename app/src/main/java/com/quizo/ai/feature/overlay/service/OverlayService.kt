@@ -9,7 +9,6 @@ import com.quizo.ai.feature.overlay.OverlayDependencies
 import com.quizo.ai.feature.overlay.OverlayDependenciesProvider
 import com.quizo.ai.platform.capture.CaptureLaunchMode
 import com.quizo.ai.platform.capture.CaptureLaunchContract
-import com.quizo.ai.feature.overlay.state.BubbleSlot
 import com.quizo.ai.feature.overlay.state.OverlayRuntimeState
 
 import android.app.Service
@@ -78,7 +77,7 @@ class OverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, SavedStat
             bubbleCoordinator = OverlayBubbleCoordinator(
                 context = this,
                 windowManager = windowManager,
-                primarySink = gestureSink(BubbleSlot.PRIMARY),
+                gestureSink = gestureSink(),
                 settingsProvider = { overlayViewModel.uiState.value.settings },
                 isStaticModeEnabled = {
                     overlayViewModel.uiState.value.settings.automation.staticModeEnabled
@@ -157,17 +156,17 @@ class OverlayService : Service(), LifecycleOwner, ViewModelStoreOwner, SavedStat
 
     override fun onBind(intent: Intent?): IBinder? = null
 
-    /** 把一颗球的手势接到 ViewModel 上。 */
-    private fun gestureSink(slot: BubbleSlot): BubbleGestureSink {
+    /** 把悬浮球的手势接到 ViewModel 上。 */
+    private fun gestureSink(): BubbleGestureSink {
         return BubbleGestureSink(
-            onSingleTap = { overlayViewModel.handleSingleTap(slot) },
+            onSingleTap = { overlayViewModel.handleSingleTap() },
             onDoubleTap = {
-                val center = bubbleCoordinator?.centerOf(slot)
-                overlayViewModel.handleDoubleTap(center?.first ?: 0, center?.second ?: 0, slot)
+                val center = bubbleCoordinator?.center()
+                overlayViewModel.handleDoubleTap(center?.first ?: 0, center?.second ?: 0)
             },
             onLongPress = {
-                val center = bubbleCoordinator?.centerOf(slot)
-                overlayViewModel.handleLongPress(center?.first ?: 0, center?.second ?: 0, slot)
+                val center = bubbleCoordinator?.center()
+                overlayViewModel.handleLongPress(center?.first ?: 0, center?.second ?: 0)
             },
             onLongPressHaptic = { vibrateShort() }
         )
