@@ -1,7 +1,7 @@
 package com.quizo.ai.core.network
 
 import com.quizo.ai.core.debug.AppDebugLogStore
-import `fun`.kirari.llm.core.LlmLogger
+import com.quizo.ai.core.llm.LlmLogger
 
 internal object QuizoLlmLogger : LlmLogger {
     override val isVerboseEnabled: Boolean get() = AppDebugLogStore.verboseLlmEnabled

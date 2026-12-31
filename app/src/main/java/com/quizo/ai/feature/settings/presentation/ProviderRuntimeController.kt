@@ -5,8 +5,8 @@ import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.debug.AppDebugLogStore
 import com.quizo.ai.core.network.ProviderModelsApi
 import com.quizo.ai.core.network.UnifiedLLMClient
-import `fun`.kirari.llm.core.LlmEvent
-import `fun`.kirari.llm.core.RemoteModelOption
+import com.quizo.ai.core.llm.LlmEvent
+import com.quizo.ai.core.llm.RemoteModelOption
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow

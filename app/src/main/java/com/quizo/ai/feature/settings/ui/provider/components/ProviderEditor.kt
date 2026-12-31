@@ -41,7 +41,7 @@ import com.quizo.ai.core.data.displayName
 import com.quizo.ai.core.data.parseImportedProviderConfig
 import com.quizo.ai.core.data.requestPreviewUrl
 import com.quizo.ai.core.ui.components.DraftOutlinedTextField
-import `fun`.kirari.llm.core.ProviderKind
+import com.quizo.ai.core.llm.ProviderKind
 
 @Composable
 fun ProviderEditor(

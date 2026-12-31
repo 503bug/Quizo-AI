@@ -139,7 +139,7 @@ class ConversationWorkflowTest {
     }
 }
 
-private fun `fun`.kirari.llm.core.ChatMessage.text(): String {
+private fun com.quizo.ai.core.llm.ChatMessage.text(): String {
     return requireNotNull(content).jsonArray
         .first { it.jsonObject["type"]?.jsonPrimitive?.content == "input_text" }
         .jsonObject.getValue("text").jsonPrimitive.content

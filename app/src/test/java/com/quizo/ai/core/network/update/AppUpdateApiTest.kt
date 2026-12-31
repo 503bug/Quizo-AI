@@ -44,7 +44,7 @@ class AppUpdateApiTest {
         val markdown = """
             # Quizo
 
-            [[Download 0.0.13-alpha](https://github.com/zyf2007/HanakoAI/releases/download/v0.0.13-alpha/app-lite-arm64-v8a-release.apk)]  [[View Release Notes](https://github.com/zyf2007/HanakoAI/releases/tag/v0.0.13-alpha)]
+            [[Download 0.0.13-alpha](https://github.com/503bug/Quizo-AI/releases/download/v0.0.13-alpha/app-lite-arm64-v8a-release.apk)]  [[View Release Notes](https://github.com/503bug/Quizo-AI/releases/tag/v0.0.13-alpha)]
 
             ## Changelog
 
@@ -56,7 +56,7 @@ class AppUpdateApiTest {
 
         assertEquals("0.0.13-alpha", update?.version)
         assertEquals("v0.0.13-alpha", update?.releaseName)
-        assertEquals("https://github.com/zyf2007/HanakoAI/releases/tag/v0.0.13-alpha", update?.releaseUrl)
+        assertEquals("https://github.com/503bug/Quizo-AI/releases/tag/v0.0.13-alpha", update?.releaseUrl)
         assertEquals("- 新增升级提示\n- 修复通知权限提示", update?.changelogMarkdown)
     }
 

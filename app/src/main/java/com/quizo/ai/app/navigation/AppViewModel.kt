@@ -37,7 +37,7 @@ import com.quizo.ai.core.model.ProcessingRoute
 import com.quizo.ai.core.data.ScreenCaptureMethod
 import com.quizo.ai.core.data.SettingsRepository
 import com.quizo.ai.core.debug.AppDebugLogStore
-import `fun`.kirari.llm.core.RemoteModelOption
+import com.quizo.ai.core.llm.RemoteModelOption
 import com.quizo.ai.platform.capture.ocr.LocalOcrManager
 import com.quizo.ai.feature.history.presentation.HistoryWorkflowController
 import com.quizo.ai.feature.history.application.QuestionCardExporter

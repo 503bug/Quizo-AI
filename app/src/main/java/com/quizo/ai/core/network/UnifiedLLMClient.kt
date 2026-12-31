@@ -2,11 +2,11 @@ package com.quizo.ai.core.network
 
 import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.debug.AppDebugLogStore
-import `fun`.kirari.llm.core.ChatMessage
-import `fun`.kirari.llm.core.LlmClient
-import `fun`.kirari.llm.core.LlmEvent
-import `fun`.kirari.llm.core.StreamRequest
-import `fun`.kirari.llm.core.ToolDef
+import com.quizo.ai.core.llm.ChatMessage
+import com.quizo.ai.core.llm.LlmClient
+import com.quizo.ai.core.llm.LlmEvent
+import com.quizo.ai.core.llm.StreamRequest
+import com.quizo.ai.core.llm.ToolDef
 import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.json.Json
 

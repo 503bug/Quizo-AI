@@ -1,14 +1,14 @@
 package com.quizo.ai.core.network
 
 import com.quizo.ai.core.data.ModelProviderConfig
-import `fun`.kirari.llm.core.ConnectionTestResult
-import `fun`.kirari.llm.core.ProviderCatalog
-import `fun`.kirari.llm.core.RemoteModelOption
+import com.quizo.ai.core.llm.ConnectionTestResult
+import com.quizo.ai.core.llm.ProviderCatalog
+import com.quizo.ai.core.llm.RemoteModelOption
 
 internal class ProviderModelsApi(
     private val clientProvider: NetworkClientProvider = NetworkClientProvider()
 ) {
-    private val coreApi = `fun`.kirari.llm.core.ProviderModelsApi(clientProvider)
+    private val coreApi = com.quizo.ai.core.llm.ProviderModelsApi(clientProvider)
     private val providerResolver = ProviderConfigResolver()
 
     suspend fun getCatalog(

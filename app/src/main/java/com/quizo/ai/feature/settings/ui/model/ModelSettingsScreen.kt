@@ -41,7 +41,7 @@ import com.quizo.ai.core.data.resolveModelProvider
 import com.quizo.ai.feature.settings.presentation.ModelDetectionState
 import com.quizo.ai.feature.settings.presentation.ModelTestState
 import com.quizo.ai.feature.settings.ui.settings.VerificationAiModelsCard
-import `fun`.kirari.llm.core.RemoteModelOption
+import com.quizo.ai.core.llm.RemoteModelOption
 
 @Composable
 fun ModelSettingsScreen(

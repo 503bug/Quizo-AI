@@ -270,12 +270,12 @@ class AppModelsTest {
     }
 
     @Test
-    fun availableProviders_excludesKirariProvider() {
-        val custom = ModelProviderConfig(id = "custom-1", name = "Custom")
-        val kirari = ModelProviderConfig(id = KIRARI_PROVIDER_ID, name = "Kirari")
-        val providers = AppSettings(providers = listOf(kirari, custom)).availableProviders()
+    fun availableProviders_returnsAllCustomProviders() {
+        val first = ModelProviderConfig(id = "custom-1", name = "Custom")
+        val second = ModelProviderConfig(id = "custom-2", name = "Custom 2")
+        val providers = AppSettings(providers = listOf(first, second)).availableProviders()
 
-        assertEquals(listOf(custom), providers)
+        assertEquals(listOf(first, second), providers)
     }
 
     @Test
@@ -325,11 +325,11 @@ class AppModelsTest {
     @Test
     fun requestPreviewUrl_usesProviderSpecificSuffixAndTrimsTrailingSlash() {
         val openAi = ModelProviderConfig(
-            kind = `fun`.kirari.llm.core.ProviderKind.OPENAI_COMPATIBLE,
+            kind = com.quizo.ai.core.llm.ProviderKind.OPENAI_COMPATIBLE,
             baseUrl = "https://example.com/v1/"
         )
         val google = ModelProviderConfig(
-            kind = `fun`.kirari.llm.core.ProviderKind.GOOGLE,
+            kind = com.quizo.ai.core.llm.ProviderKind.GOOGLE,
             baseUrl = "https://googleapis.com/v1beta/"
         )
 

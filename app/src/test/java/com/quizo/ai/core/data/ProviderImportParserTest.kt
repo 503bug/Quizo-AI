@@ -1,6 +1,6 @@
 package com.quizo.ai.core.data
 
-import `fun`.kirari.llm.core.ProviderKind
+import com.quizo.ai.core.llm.ProviderKind
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test

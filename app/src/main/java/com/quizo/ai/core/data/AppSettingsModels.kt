@@ -4,7 +4,7 @@ import com.quizo.ai.core.model.ProcessingResult
 import com.quizo.ai.core.model.ProcessingRoute
 import com.quizo.ai.core.model.normalizedForStorage
 import com.quizo.ai.core.model.withStableAnswerVersionIds
-import `fun`.kirari.llm.core.ProviderKind
+import com.quizo.ai.core.llm.ProviderKind
 import kotlinx.serialization.Serializable
 import java.util.UUID
 
@@ -43,7 +43,6 @@ data class ModelSelection(
 
 const val LOCAL_OCR_PROVIDER_ID = "__local_mlkit__"
 const val LOCAL_OCR_MODEL_ID = "mlkit_chinese_ocr"
-const val KIRARI_PROVIDER_ID = "__kirari_network__"
 
 @Serializable
 data class LocalOcrSettings(
@@ -60,7 +59,6 @@ val ProviderKind.displayName: String
         ProviderKind.OPENAI_RESPONSES -> "OpenAI Responses"
         ProviderKind.ANTHROPIC -> "Anthropic"
         ProviderKind.GOOGLE -> "Google Gemini"
-        ProviderKind.KIRARI_NETWORK -> "The Kirari Network"
     }
 
 val ProviderKind.defaultBaseUrl: String
@@ -69,7 +67,6 @@ val ProviderKind.defaultBaseUrl: String
         ProviderKind.OPENAI_RESPONSES -> "https://api.openai.com/v1"
         ProviderKind.ANTHROPIC -> "https://api.anthropic.com/v1"
         ProviderKind.GOOGLE -> "https://generativelanguage.googleapis.com/v1beta"
-        ProviderKind.KIRARI_NETWORK -> ""
     }
 
 val ProviderKind.requestPathSuffix: String
@@ -78,14 +75,11 @@ val ProviderKind.requestPathSuffix: String
         ProviderKind.OPENAI_RESPONSES -> "/responses"
         ProviderKind.ANTHROPIC -> "/messages"
         ProviderKind.GOOGLE -> "/models"
-        ProviderKind.KIRARI_NETWORK -> "/api/llm/chat/completions"
     }
 
 fun ModelProviderConfig.requestPreviewUrl(): String = "${baseUrl.trimEnd('/')}${kind.requestPathSuffix}"
 
-fun creatableProviderKinds(): List<ProviderKind> = ProviderKind.entries.filterNot { it == ProviderKind.KIRARI_NETWORK }
-
-fun isProtectedKirariProvider(providerId: String): Boolean = providerId == KIRARI_PROVIDER_ID
+fun creatableProviderKinds(): List<ProviderKind> = ProviderKind.entries
 
 @Serializable
 data class AssistantPreset(
@@ -276,10 +270,8 @@ fun AppSettings.modelSelectionFor(purpose: ModelPurpose): ModelSelection = when 
     ModelPurpose.VISION -> visionModelSelection
 }
 
-/** 对外可见的提供方：只含用户自己添加的自定义提供方，不含 Kirari 网关。 */
-fun AppSettings.availableProviders(): List<ModelProviderConfig> {
-    return providers.filterNot { it.id == KIRARI_PROVIDER_ID }
-}
+/** 对外可见的提供方：用户自己添加的全部自定义提供方。 */
+fun AppSettings.availableProviders(): List<ModelProviderConfig> = providers
 
 /** 是否 DeepSeek 官方地址（旧数据迁移用：该预设已下架，normalize 时清掉）。 */
 private fun ModelProviderConfig.isDeepSeekOfficial(): Boolean =
@@ -332,8 +324,8 @@ fun AppSettings.withSingleModel(selection: ModelSelection): AppSettings {
 }
 
 fun AppSettings.normalize(): AppSettings {
-    // 旧数据迁移：Kirari 网关与 DeepSeek 官方预设已下架，清掉，不再出现在提供方列表里。
-    val normalizedProviders = providers.filterNot { it.id == KIRARI_PROVIDER_ID || it.isDeepSeekOfficial() }
+    // 旧数据迁移：DeepSeek 官方预设已下架，清掉，不再出现在提供方列表里。
+    val normalizedProviders = providers.filterNot { it.isDeepSeekOfficial() }
     val normalizedAssistants = normalizeAssistants(
         assistants = assistants,
         selectedAssistantId = selectedAssistantId

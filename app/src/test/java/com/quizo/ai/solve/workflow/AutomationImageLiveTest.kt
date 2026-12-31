@@ -5,9 +5,9 @@ import com.quizo.ai.solve.model.AutomationResult
 import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.network.NetworkClientProvider
 import com.quizo.ai.core.network.UnifiedLLMClient
-import `fun`.kirari.llm.core.LlmEvent
-import `fun`.kirari.llm.core.ProviderKind
-import `fun`.kirari.llm.core.ToolRegistry
+import com.quizo.ai.core.llm.LlmEvent
+import com.quizo.ai.core.llm.ProviderKind
+import com.quizo.ai.core.llm.ToolRegistry
 import java.io.ByteArrayOutputStream
 import java.util.Base64
 import java.util.zip.CRC32
@@ -25,13 +25,13 @@ import org.junit.Test
 class AutomationImageLiveTest {
     @Test
     fun responsesVision_routesChoiceImageToBubbleAndBlankImageToClipboard() = runBlocking {
-        val baseUrl = System.getenv("HANAKO_RESPONSES_TEST_BASE_URL")
-        val apiKey = System.getenv("HANAKO_RESPONSES_TEST_API_KEY")
+        val baseUrl = System.getenv("QUIZO_RESPONSES_TEST_BASE_URL")
+        val apiKey = System.getenv("QUIZO_RESPONSES_TEST_API_KEY")
         assumeTrue(
-            "Missing HANAKO_RESPONSES_TEST_BASE_URL or HANAKO_RESPONSES_TEST_API_KEY",
+            "Missing QUIZO_RESPONSES_TEST_BASE_URL or QUIZO_RESPONSES_TEST_API_KEY",
             !baseUrl.isNullOrBlank() && !apiKey.isNullOrBlank()
         )
-        val model = System.getenv("HANAKO_RESPONSES_TEST_MODEL") ?: "gpt-5.4-mini"
+        val model = System.getenv("QUIZO_RESPONSES_TEST_MODEL") ?: "gpt-5.4-mini"
         val provider = ModelProviderConfig(
             name = "ResponsesLiveTest",
             kind = ProviderKind.OPENAI_RESPONSES,

@@ -45,7 +45,7 @@ import com.quizo.ai.solve.model.clipboardAction
 import com.quizo.ai.solve.workflow.ProcessingPipeline
 import com.quizo.ai.solve.workflow.WorkflowContext
 import com.quizo.ai.solve.workflow.WorkflowRunner
-import `fun`.kirari.llm.core.LlmEvent
+import com.quizo.ai.core.llm.LlmEvent
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope

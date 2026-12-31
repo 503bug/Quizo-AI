@@ -10,8 +10,8 @@ import com.quizo.ai.core.model.displayedAssistantVersions
 import com.quizo.ai.core.model.latestAssistantText
 import com.quizo.ai.core.model.loadHistoryBitmaps
 import com.quizo.ai.solve.model.ConversationIntent
-import `fun`.kirari.llm.core.ChatMessage
-import `fun`.kirari.llm.core.LlmEvent
+import com.quizo.ai.core.llm.ChatMessage
+import com.quizo.ai.core.llm.LlmEvent
 
 internal data class PreparedConversationTurn(
     val historyId: String,
