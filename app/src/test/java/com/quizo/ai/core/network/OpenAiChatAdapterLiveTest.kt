@@ -2,6 +2,7 @@ package com.quizo.ai.core.network
 
 import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.llm.LlmEvent
+import com.quizo.ai.core.llm.NetworkClientProvider
 import com.quizo.ai.core.llm.ProviderKind
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.runBlocking
