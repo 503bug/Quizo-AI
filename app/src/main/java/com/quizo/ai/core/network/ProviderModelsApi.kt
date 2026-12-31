@@ -15,7 +15,7 @@ internal class ProviderModelsApi(
         provider: ModelProviderConfig,
         trustAllHttpsCertificates: Boolean = false
     ): ProviderCatalog = coreApi.getCatalog(
-        provider = providerResolver.resolve(provider, trustAllHttpsCertificates),
+        provider = providerResolver.resolve(provider),
         trustAllHttpsCertificates = trustAllHttpsCertificates
     )
 
@@ -23,7 +23,7 @@ internal class ProviderModelsApi(
         provider: ModelProviderConfig,
         trustAllHttpsCertificates: Boolean = false
     ): List<RemoteModelOption> = coreApi.listModels(
-        provider = providerResolver.resolve(provider, trustAllHttpsCertificates),
+        provider = providerResolver.resolve(provider),
         trustAllHttpsCertificates = trustAllHttpsCertificates
     )
 
@@ -31,7 +31,7 @@ internal class ProviderModelsApi(
         provider: ModelProviderConfig,
         trustAllHttpsCertificates: Boolean = false
     ): ConnectionTestResult = coreApi.testConnection(
-        provider = providerResolver.resolve(provider, trustAllHttpsCertificates),
+        provider = providerResolver.resolve(provider),
         trustAllHttpsCertificates = trustAllHttpsCertificates
     )
 
