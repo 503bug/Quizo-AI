@@ -30,7 +30,7 @@ internal class UnifiedLLMClient(
         trustAllHttpsCertificates: Boolean = false
     ): Flow<LlmEvent> {
         AppDebugLogStore.i(tag, "stream provider=${provider.kind} model=$model imageCount=${imagesBase64.size} hasTools=${tools != null} trustAllHttps=$trustAllHttpsCertificates")
-        val resolvedProvider = providerResolver.resolve(provider, trustAllHttpsCertificates)
+        val resolvedProvider = providerResolver.resolve(provider)
 
         return coreClient.stream(
             StreamRequest(
@@ -56,7 +56,7 @@ internal class UnifiedLLMClient(
         trustAllHttpsCertificates: Boolean = false
     ): Flow<LlmEvent> {
         AppDebugLogStore.i(tag, "streamMessages provider=${provider.kind} model=$model messageCount=${messages.size} hasTools=${tools != null} trustAllHttps=$trustAllHttpsCertificates")
-        val resolvedProvider = providerResolver.resolve(provider, trustAllHttpsCertificates)
+        val resolvedProvider = providerResolver.resolve(provider)
         return coreClient.stream(
             StreamRequest(
                 provider = resolvedProvider,
