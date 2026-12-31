@@ -25,9 +25,9 @@ fun quoteBuildConfig(value: String): String = buildString {
         when (ch) {
             '\\' -> append("\\\\")
             '"' -> append("\\\"")
-            '\n' -> append("\\n")
-            '\r' -> append("\\r")
-            '\t' -> append("\\t")
+            '\n' -> append("\n")
+            '\r' -> append("\r")
+            '\t' -> append("\t")
             else -> append(ch)
         }
     }
@@ -35,13 +35,13 @@ fun quoteBuildConfig(value: String): String = buildString {
 }
 
 val showDebugLogs = gradleBooleanProperty(
-    name = "hanakoShowDebugLogs",
-    envName = "HANAKO_SHOW_DEBUG_LOGS",
+    name = "quizoShowDebugLogs",
+    envName = "QUIZO_SHOW_DEBUG_LOGS",
     default = false
 )
 val verboseLlmLogs = gradleBooleanProperty(
-    name = "hanakoVerboseLlmLogs",
-    envName = "HANAKO_VERBOSE_LLM_LOGS",
+    name = "quizoVerboseLlmLogs",
+    envName = "QUIZO_VERBOSE_LLM_LOGS",
     default = false
 )
 plugins {
