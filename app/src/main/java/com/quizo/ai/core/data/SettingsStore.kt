@@ -14,7 +14,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 
-private val Context.dataStore by preferencesDataStore(name = "hanako_settings")
+private val Context.dataStore by preferencesDataStore(name = "quizo_settings")
 
 class SettingsStore(private val context: Context) {
     private val tag = "QuizoSettingsStore"
