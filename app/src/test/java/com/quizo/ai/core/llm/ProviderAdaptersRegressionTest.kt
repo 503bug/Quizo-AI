@@ -23,8 +23,8 @@ class ProviderAdaptersRegressionTest {
                         sseBody(
                             "response.output_text.delta" to """{"delta":"先搜索"}""",
                             "response.output_item.added" to """{"item":{"id":"item_1","type":"function_call","call_id":"call_1","name":"web_search","arguments":""}}""",
-                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"{\"query\":\"han"}""",
-                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"ako\"}"}""",
+                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"{\"query\":\"qui"}""",
+                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"zo\"}"}""",
                             "response.function_call_arguments.done" to """{"item_id":"item_1","name":"web_search","arguments":"{\"query\":\"quizo\"}"}""",
                             null to "[DONE]"
                         )
@@ -87,8 +87,8 @@ class ProviderAdaptersRegressionTest {
                             "content_block_start" to """{"index":0,"content_block":{"type":"text","text":""}}""",
                             "content_block_delta" to """{"index":0,"delta":{"type":"text_delta","text":"Hello "}}""",
                             "content_block_start" to """{"index":1,"content_block":{"type":"tool_use","id":"toolu_1","name":"web_search","input":{}}}""",
-                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"{\"query\":\"ha"}}""",
-                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"nako\"}"}}""",
+                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"{\"query\":\"qu"}}""",
+                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"izo\"}"}}""",
                             null to "[DONE]"
                         )
                     )
@@ -179,8 +179,8 @@ class ProviderAdaptersRegressionTest {
                     .setHeader("Content-Type", "text/event-stream")
                     .setBody(
                         sseBody(
-                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"web_search","arguments":"{\"query\":\"ha"}}]},"index":0}]}""",
-                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"nako\"}"}}]},"index":0}]}""",
+                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"web_search","arguments":"{\"query\":\"qu"}}]},"index":0}]}""",
+                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"izo\"}"}}]},"index":0}]}""",
                             null to "[DONE]"
                         )
                     )
