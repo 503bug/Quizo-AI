@@ -2,12 +2,10 @@ package com.quizo.ai.core.debug
 
 import android.util.Log
 import com.quizo.ai.BuildConfig
+import com.quizo.ai.core.common.formatDebugTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 data class AppDebugLogEntry(
     val timestamp: Long,
@@ -20,7 +18,6 @@ object AppDebugLogStore {
     private const val maxEntries = 400
     val enabled: Boolean = BuildConfig.SHOW_DEBUG_LOGS
     val verboseLlmEnabled: Boolean = BuildConfig.SHOW_DEBUG_LOGS && BuildConfig.VERBOSE_LLM_LOGS
-    private val timeFormatter = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.getDefault())
     private val _entries = MutableStateFlow<List<AppDebugLogEntry>>(emptyList())
     val entries: StateFlow<List<AppDebugLogEntry>> = _entries.asStateFlow()
 
@@ -66,7 +63,7 @@ object AppDebugLogStore {
     fun exportText(): String {
         if (!enabled) return ""
         return _entries.value.joinToString("\n\n") { entry ->
-            "${formatTime(entry.timestamp)} ${entry.level}/${entry.tag}\n${entry.message}"
+            "${formatDebugTime(entry.timestamp)} ${entry.level}/${entry.tag}\n${entry.message}\n"
         }
     }
 
@@ -78,9 +75,5 @@ object AppDebugLogStore {
             message = message
         )
         _entries.value = (_entries.value + entry).takeLast(maxEntries)
-    }
-
-    private fun formatTime(timestamp: Long): String = synchronized(timeFormatter) {
-        timeFormatter.format(Date(timestamp))
     }
 }
