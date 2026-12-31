@@ -18,4 +18,3 @@ dependencyResolutionManagement {
 rootProject.name = "Quizo-AI"
 
 include(":app")
-include(":kirari-llm-core")
