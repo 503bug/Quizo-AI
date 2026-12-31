@@ -1,6 +1,6 @@
 package com.quizo.ai.core.data
 
-import `fun`.kirari.llm.core.ProviderKind
+import com.quizo.ai.core.llm.ProviderKind
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject

@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -17,9 +17,6 @@ import okhttp3.Request
 data class RemoteModelOption(
     val id: String,
     val displayName: String = id,
-    val pricePerTokenCredits: Double? = null,
-    val tag: String? = null,
-    val recentTestResults: List<Boolean>? = null,
     val supportsVision: Boolean? = null,
     val unavailable: Boolean = false,
     val promptPricePerToken: Double? = null,
@@ -43,7 +40,6 @@ data class ProviderCatalog(
  *   （字段缺失不算下架，落默认值 false，保持普通 OpenAI 兼容端点的现有展示）；
  * - pricing.prompt / pricing.completion（字符串数字）→ 两个美元/Token 价格字段
  *   （缺失/非法为 null）。
- * 注意：不写 pricePerTokenCredits——那是 Kirari 目录价，由模型选择弹窗读取。
  */
 internal fun mapOpenAiLikeModel(modelObject: JsonObject): RemoteModelOption? {
     val id = modelObject["id"]?.jsonPrimitive?.contentOrNull ?: return null
@@ -161,7 +157,6 @@ class ProviderModelsApi(
             val body = response.body?.string().orEmpty()
             return@withContext when (provider.kind) {
                 ProviderKind.GOOGLE -> ProviderCatalog(models = parseGoogleModels(body))
-                ProviderKind.KIRARI_NETWORK -> parseKirariCatalog(body)
                 ProviderKind.OPENAI_COMPATIBLE,
                 ProviderKind.OPENAI_RESPONSES,
                 ProviderKind.ANTHROPIC -> ProviderCatalog(
@@ -261,7 +256,6 @@ class ProviderModelsApi(
             ProviderKind.OPENAI_RESPONSES -> "/models"
             ProviderKind.ANTHROPIC -> "/models"
             ProviderKind.GOOGLE -> "/models?pageSize=100"
-            ProviderKind.KIRARI_NETWORK -> "/meta"
         }
         return "${baseUrl.trimEnd('/')}$suffix"
     }
@@ -292,39 +286,6 @@ class ProviderModelsApi(
             RemoteModelOption(id = id, displayName = displayName)
         }
     }
-
-    private fun parseKirariCatalog(body: String): ProviderCatalog {
-        val root = json.parseToJsonElement(body).jsonObject
-        val models = root["models"]?.jsonArray ?: return ProviderCatalog(models = emptyList())
-        return ProviderCatalog(
-            models = models.mapNotNull { element ->
-                val modelObject = element.jsonObject
-                val id = modelObject["name"]?.jsonPrimitive?.contentOrNull
-                    ?: modelObject["model_ref"]?.jsonPrimitive?.contentOrNull
-                    ?: modelObject["id"]?.jsonPrimitive?.contentOrNull
-                    ?: return@mapNotNull null
-                val display = modelObject["display_name"]?.jsonPrimitive?.contentOrNull
-                    ?: modelObject["name"]?.jsonPrimitive?.contentOrNull
-                    ?: modelObject["model_name"]?.jsonPrimitive?.contentOrNull
-                    ?: id
-                RemoteModelOption(
-                    id = id,
-                    displayName = display,
-                    pricePerTokenCredits = modelObject["price_per_token_credits"]?.jsonPrimitive?.doubleOrNull,
-                    tag = modelObject["model_tag"]?.jsonPrimitive?.contentOrNull,
-                    recentTestResults = modelObject["recent_test_results"]?.jsonArray?.mapNotNull {
-                        it.jsonPrimitive.booleanOrNull
-                    }
-                )
-            }
-        )
-    }
-
-    private val kotlinx.serialization.json.JsonPrimitive.doubleOrNull: Double?
-        get() = contentOrNull?.toDoubleOrNull()
-
-    private val kotlinx.serialization.json.JsonPrimitive.booleanOrNull: Boolean?
-        get() = contentOrNull?.toBooleanStrictOrNull()
 
     private fun parseErrorMessage(body: String): String? {
         return runCatching {

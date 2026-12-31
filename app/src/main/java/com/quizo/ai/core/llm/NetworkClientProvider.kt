@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import okhttp3.OkHttpClient
 import java.security.SecureRandom
@@ -11,7 +11,7 @@ import javax.net.ssl.X509TrustManager
 open class NetworkClientProvider(
     private val logger: LlmLogger = NoopLlmLogger
 ) {
-    private val tag = "KirariLlmNetwork"
+    private val tag = "QuizoLlmNetwork"
 
     private val safeClient: OkHttpClient = OkHttpClient.Builder()
         .readTimeout(0, TimeUnit.MILLISECONDS)

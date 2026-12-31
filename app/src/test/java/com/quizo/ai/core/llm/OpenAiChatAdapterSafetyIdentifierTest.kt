@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking

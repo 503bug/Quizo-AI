@@ -44,7 +44,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.feature.settings.ui.provider.components.ProviderEditor
-import `fun`.kirari.llm.core.RemoteModelOption
+import com.quizo.ai.core.llm.RemoteModelOption
 import com.quizo.ai.core.ui.components.SectionCard
 import com.quizo.ai.feature.settings.presentation.ConnectionTestState
 import com.quizo.ai.feature.settings.presentation.ConnectionTestStatus

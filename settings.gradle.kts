@@ -20,7 +20,6 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Hanako"
+rootProject.name = "Quizo-AI"
 include(":app")
-include(":kirari-llm-core")
  

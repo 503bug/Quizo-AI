@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
@@ -13,8 +13,7 @@ enum class ProviderKind {
     OPENAI_COMPATIBLE,
     OPENAI_RESPONSES,
     ANTHROPIC,
-    GOOGLE,
-    KIRARI_NETWORK
+    GOOGLE
 }
 
 data class ProviderConfig(

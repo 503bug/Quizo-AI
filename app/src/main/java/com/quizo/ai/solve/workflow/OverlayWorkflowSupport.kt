@@ -2,7 +2,7 @@ package com.quizo.ai.solve.workflow
 
 import android.graphics.Bitmap
 import android.util.Base64
-import `fun`.kirari.llm.core.ChatMessage
+import com.quizo.ai.core.llm.ChatMessage
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put

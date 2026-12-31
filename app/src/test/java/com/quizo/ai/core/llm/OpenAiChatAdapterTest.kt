@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.flow.toList
@@ -74,7 +74,7 @@ class OpenAiChatAdapterTest {
                 .setHeader("Content-Type", "text/event-stream")
                 .setBody(
                     """
-                    data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"web_search","arguments":"{\"query\":\"hanako\"}"}}]},"index":0}]}
+                    data: {"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"web_search","arguments":"{\"query\":\"quizo\"}"}}]},"index":0}]}
 
                     data: [DONE]
 
@@ -127,7 +127,7 @@ class OpenAiChatAdapterTest {
             val toolCall = events.filterIsInstance<LlmEvent.ToolCall>().single()
             assertEquals("call_1", toolCall.id)
             assertEquals("web_search", toolCall.name)
-            assertEquals("hanako", toolCall.arguments["query"]?.toString()?.trim('"'))
+            assertEquals("quizo", toolCall.arguments["query"]?.toString()?.trim('"'))
 
             val requestBody = server.takeRequest().body.readUtf8()
             assertNotNull(requestBody)

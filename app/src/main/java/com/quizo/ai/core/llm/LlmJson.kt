@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement

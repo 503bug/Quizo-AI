@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 interface LlmLogger {
     val isVerboseEnabled: Boolean get() = false

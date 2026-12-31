@@ -1,7 +1,7 @@
 package com.quizo.ai.core.network
 
 import com.quizo.ai.core.data.ModelProviderConfig
-import `fun`.kirari.llm.core.ProviderConfig
+import com.quizo.ai.core.llm.ProviderConfig
 
 /** Owns the provider -> transport configuration projection for every network API. */
 internal class ProviderConfigResolver {

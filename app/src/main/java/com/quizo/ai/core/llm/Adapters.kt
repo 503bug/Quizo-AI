@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import kotlinx.coroutines.channels.awaitClose
 import kotlinx.coroutines.flow.Flow
@@ -27,7 +27,7 @@ internal class OpenAiChatAdapter(
     private val logger: LlmLogger = NoopLlmLogger
 ) : ProviderAdapter {
     private val mediaType = "application/json; charset=utf-8".toMediaType()
-    private val tag = "KirariLlmOpenAI"
+    private val tag = "QuizoLlmOpenAI"
 
     override suspend fun stream(request: StreamRequest): Flow<LlmEvent> = callbackFlow {
         val messages = request.effectiveMessages()
@@ -111,7 +111,7 @@ internal class OpenAiResponsesAdapter(
     private val logger: LlmLogger = NoopLlmLogger
 ) : ProviderAdapter {
     private val mediaType = "application/json; charset=utf-8".toMediaType()
-    private val tag = "KirariLlmResponses"
+    private val tag = "QuizoLlmResponses"
 
     override suspend fun stream(request: StreamRequest): Flow<LlmEvent> = callbackFlow {
         val messages = request.effectiveMessages()
@@ -210,7 +210,7 @@ internal class AnthropicAdapter(
     private val logger: LlmLogger = NoopLlmLogger
 ) : ProviderAdapter {
     private val mediaType = "application/json; charset=utf-8".toMediaType()
-    private val tag = "KirariLlmAnthropic"
+    private val tag = "QuizoLlmAnthropic"
 
     override suspend fun stream(request: StreamRequest): Flow<LlmEvent> = callbackFlow {
         val messages = request.effectiveMessages()
@@ -306,7 +306,7 @@ internal class GoogleAdapter(
     private val logger: LlmLogger = NoopLlmLogger
 ) : ProviderAdapter {
     private val mediaType = "application/json; charset=utf-8".toMediaType()
-    private val tag = "KirariLlmGoogle"
+    private val tag = "QuizoLlmGoogle"
 
     override suspend fun stream(request: StreamRequest): Flow<LlmEvent> = callbackFlow {
         val messages = request.effectiveMessages()

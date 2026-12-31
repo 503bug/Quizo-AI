@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -23,9 +23,9 @@ class ProviderAdaptersRegressionTest {
                         sseBody(
                             "response.output_text.delta" to """{"delta":"先搜索"}""",
                             "response.output_item.added" to """{"item":{"id":"item_1","type":"function_call","call_id":"call_1","name":"web_search","arguments":""}}""",
-                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"{\"query\":\"han"}""",
-                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"ako\"}"}""",
-                            "response.function_call_arguments.done" to """{"item_id":"item_1","name":"web_search","arguments":"{\"query\":\"hanako\"}"}""",
+                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"{\"query\":\"qui"}""",
+                            "response.function_call_arguments.delta" to """{"item_id":"item_1","delta":"zo\"}"}""",
+                            "response.function_call_arguments.done" to """{"item_id":"item_1","name":"web_search","arguments":"{\"query\":\"quizo\"}"}""",
                             null to "[DONE]"
                         )
                     )
@@ -66,7 +66,7 @@ class ProviderAdaptersRegressionTest {
             val toolCall = events.filterIsInstance<LlmEvent.ToolCall>().single()
             assertEquals("call_1", toolCall.id)
             assertEquals("web_search", toolCall.name)
-            assertEquals("hanako", toolCall.arguments["query"]?.toString()?.trim('"'))
+            assertEquals("quizo", toolCall.arguments["query"]?.toString()?.trim('"'))
             assertTrue(events.last() is LlmEvent.Done)
 
             val requestBody = server.takeRequest().body.readUtf8()
@@ -87,8 +87,8 @@ class ProviderAdaptersRegressionTest {
                             "content_block_start" to """{"index":0,"content_block":{"type":"text","text":""}}""",
                             "content_block_delta" to """{"index":0,"delta":{"type":"text_delta","text":"Hello "}}""",
                             "content_block_start" to """{"index":1,"content_block":{"type":"tool_use","id":"toolu_1","name":"web_search","input":{}}}""",
-                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"{\"query\":\"ha"}}""",
-                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"nako\"}"}}""",
+                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"{\"query\":\"qu"}}""",
+                            "content_block_delta" to """{"index":1,"delta":{"type":"input_json_delta","partial_json":"izo\"}"}}""",
                             null to "[DONE]"
                         )
                     )
@@ -115,7 +115,7 @@ class ProviderAdaptersRegressionTest {
             val toolCall = events.filterIsInstance<LlmEvent.ToolCall>().single()
             assertEquals("toolu_1", toolCall.id)
             assertEquals("web_search", toolCall.name)
-            assertEquals("hanako", toolCall.arguments["query"]?.toString()?.trim('"'))
+            assertEquals("quizo", toolCall.arguments["query"]?.toString()?.trim('"'))
 
             val request = server.takeRequest()
             val requestBody = request.body.readUtf8()
@@ -133,7 +133,7 @@ class ProviderAdaptersRegressionTest {
                     .setHeader("Content-Type", "text/event-stream")
                     .setBody(
                         sseBody(
-                            null to """{"candidates":[{"content":{"parts":[{"text":"Part 1 "},{"text":"Part 2"},{"functionCall":{"name":"web_search","args":{"query":"hanako"}}}]}}]}"""
+                            null to """{"candidates":[{"content":{"parts":[{"text":"Part 1 "},{"text":"Part 2"},{"functionCall":{"name":"web_search","args":{"query":"quizo"}}}]}}]}"""
                         )
                     )
             )
@@ -159,7 +159,7 @@ class ProviderAdaptersRegressionTest {
             val toolCall = events.filterIsInstance<LlmEvent.ToolCall>().single()
             assertEquals(null, toolCall.id)
             assertEquals("web_search", toolCall.name)
-            assertEquals("hanako", toolCall.arguments["query"]?.toString()?.trim('"'))
+            assertEquals("quizo", toolCall.arguments["query"]?.toString()?.trim('"'))
             assertTrue(events.last() is LlmEvent.Done)
 
             val request = server.takeRequest()
@@ -179,8 +179,8 @@ class ProviderAdaptersRegressionTest {
                     .setHeader("Content-Type", "text/event-stream")
                     .setBody(
                         sseBody(
-                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"web_search","arguments":"{\"query\":\"ha"}}]},"index":0}]}""",
-                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"nako\"}"}}]},"index":0}]}""",
+                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"web_search","arguments":"{\"query\":\"qu"}}]},"index":0}]}""",
+                            null to """{"choices":[{"delta":{"tool_calls":[{"index":0,"function":{"arguments":"izo\"}"}}]},"index":0}]}""",
                             null to "[DONE]"
                         )
                     )
@@ -205,7 +205,7 @@ class ProviderAdaptersRegressionTest {
 
             val toolCall = events.filterIsInstance<LlmEvent.ToolCall>().single()
             assertEquals("call_1", toolCall.id)
-            assertEquals("hanako", toolCall.arguments["query"]?.toString()?.trim('"'))
+            assertEquals("quizo", toolCall.arguments["query"]?.toString()?.trim('"'))
         }
     }
 

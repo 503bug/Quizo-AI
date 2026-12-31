@@ -11,9 +11,8 @@ import com.quizo.ai.core.data.ScreenCaptureMethod
 import com.quizo.ai.core.data.SettingsRepository
 import com.quizo.ai.core.data.creatableProviderKinds
 import com.quizo.ai.core.data.defaultAssistant
-import com.quizo.ai.core.data.isProtectedKirariProvider
 import com.quizo.ai.core.data.normalizeProviderBaseUrl
-import `fun`.kirari.llm.core.ProviderKind
+import com.quizo.ai.core.llm.ProviderKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import java.util.UUID
@@ -26,7 +25,6 @@ internal class SettingsEditorController(
     private val repository: SettingsRepository
 ) {
     fun updateProvider(provider: ModelProviderConfig) {
-        if (isProtectedKirariProvider(provider.id)) return
         val sanitizedProvider = if (provider.kind in creatableProviderKinds()) {
             provider
         } else {
@@ -106,7 +104,6 @@ internal class SettingsEditorController(
     }
 
     fun deleteProvider(providerId: String) {
-        if (isProtectedKirariProvider(providerId)) return
         scope.launch {
             repository.update { current ->
                 // 删到 0 个也不再补默认提供方：providers 保持空、selectedProviderId 为 null

@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 fun String.visibleWhitespaceForLog(maxLength: Int = 160): String {
     val escaped = buildString {

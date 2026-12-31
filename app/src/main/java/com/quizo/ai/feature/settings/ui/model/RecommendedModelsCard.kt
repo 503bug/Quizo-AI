@@ -27,7 +27,7 @@ import com.quizo.ai.feature.settings.presentation.ModelDetectionState
 import com.quizo.ai.feature.settings.presentation.ModelDetectionStatus
 import com.quizo.ai.feature.settings.presentation.ModelTestState
 import com.quizo.ai.feature.settings.presentation.ModelTestStatus
-import `fun`.kirari.llm.core.RemoteModelOption
+import com.quizo.ai.core.llm.RemoteModelOption
 import java.math.BigDecimal
 import java.math.RoundingMode
 

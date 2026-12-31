@@ -7,7 +7,7 @@ import com.quizo.ai.core.network.UnifiedLLMClient
 import com.quizo.ai.solve.workflow.NodeResult
 import com.quizo.ai.solve.workflow.WorkflowContext
 import com.quizo.ai.solve.workflow.WorkflowNode
-import `fun`.kirari.llm.core.LlmEvent
+import com.quizo.ai.core.llm.LlmEvent
 
 internal class AnswerAgentNode(
     private val unifiedClient: UnifiedLLMClient,

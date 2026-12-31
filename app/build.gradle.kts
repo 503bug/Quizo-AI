@@ -35,13 +35,13 @@ fun quoteBuildConfig(value: String): String = buildString {
 }
 
 val showDebugLogs = gradleBooleanProperty(
-    name = "hanakoShowDebugLogs",
-    envName = "HANAKO_SHOW_DEBUG_LOGS",
+    name = "quizoShowDebugLogs",
+    envName = "QUIZO_SHOW_DEBUG_LOGS",
     default = false
 )
 val verboseLlmLogs = gradleBooleanProperty(
-    name = "hanakoVerboseLlmLogs",
-    envName = "HANAKO_VERBOSE_LLM_LOGS",
+    name = "quizoVerboseLlmLogs",
+    envName = "QUIZO_VERBOSE_LLM_LOGS",
     default = false
 )
 plugins {
@@ -166,7 +166,8 @@ android {
 
 dependencies {
     coreLibraryDesugaring(libs.desugar.jdk.libs)
-    implementation(project(":kirari-llm-core"))
+    implementation(libs.kotlinx.coroutines.core)
+    implementation(libs.okhttp.sse)
     implementation(libs.androidx.core.ktx)
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.lifecycle.viewmodel.ktx)

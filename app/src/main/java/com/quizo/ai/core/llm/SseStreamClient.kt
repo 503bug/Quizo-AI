@@ -1,4 +1,4 @@
-package `fun`.kirari.llm.core
+package com.quizo.ai.core.llm
 
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -22,7 +22,7 @@ class SseStreamClient(
     private val client: OkHttpClient,
     private val logger: LlmLogger = NoopLlmLogger
 ) {
-    private val tag = "KirariLlmSse"
+    private val tag = "QuizoLlmSse"
 
     data class StreamEventResult(
         val delta: String? = null,

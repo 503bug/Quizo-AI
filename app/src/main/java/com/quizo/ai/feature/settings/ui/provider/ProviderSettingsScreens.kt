@@ -46,9 +46,8 @@ import com.quizo.ai.core.data.ModelProviderConfig
 import com.quizo.ai.core.data.ProviderPreset
 import com.quizo.ai.core.data.availableProviders
 import com.quizo.ai.core.data.displayName
-import com.quizo.ai.core.data.isProtectedKirariProvider
 import com.quizo.ai.core.data.parseImportedProviderConfig
-import `fun`.kirari.llm.core.RemoteModelOption
+import com.quizo.ai.core.llm.RemoteModelOption
 import com.quizo.ai.feature.home.presentation.RegisterScrollToTopHandler
 import com.quizo.ai.feature.settings.presentation.ConnectionTestState
 import com.quizo.ai.feature.settings.presentation.ModelDetectionState
@@ -253,9 +252,7 @@ private fun ProviderListItem(
         modifier = Modifier.combinedClickable(
             onClick = { onOpenProvider(provider.id) },
             onLongClick = {
-                if (!isProtectedKirariProvider(provider.id)) {
-                    onRequestDelete(provider.id)
-                }
+                onRequestDelete(provider.id)
             }
         ),
         shape = RoundedCornerShape(20.dp),
